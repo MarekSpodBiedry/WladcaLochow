@@ -60,7 +60,8 @@ final class Wiersze {
     }
 
     /**
-     * Wartość porównana z obecną: zielona ze strzałką ▲, gdy lepsza; czerwona z ▼, gdy gorsza; zwykła, gdy równa.
+     * Wartość porównana z obecną: ▲ gdy większa, ▼ gdy mniejsza; zielona, gdy to lepiej, czerwona, gdy gorzej;
+     * zwykła, gdy równa. Np. niższa pensja to zielone ▼.
      *
      * @param wiecejLepiej czy większa liczba jest lepsza (pensja: nie, zniżki: tak)
      */
@@ -68,8 +69,10 @@ final class Wiersze {
         if (Math.abs(wartosc - obecna) < 1e-9) {
             return komorka(tekst, Paleta.TEKST);
         }
-        boolean lepiej = (wartosc > obecna) == wiecejLepiej;
-        return komorka(Kawalek.k(tekst + (lepiej ? " ▲" : " ▼"), lepiej ? Paleta.ZIELEN : Paleta.CZERWIEN));
+        // Strzałka zawsze pokazuje kierunek (▲ więcej, ▼ mniej), a kolor, czy to dobrze (Marek 29.11).
+        boolean wiecej = wartosc > obecna;
+        boolean lepiej = wiecej == wiecejLepiej;
+        return komorka(Kawalek.k(tekst + (wiecej ? " ▲" : " ▼"), lepiej ? Paleta.ZIELEN : Paleta.CZERWIEN));
     }
 
     /** Pasek informacji na górze okien rozkazów: „Rozkazy 2   Złoto 203”. */

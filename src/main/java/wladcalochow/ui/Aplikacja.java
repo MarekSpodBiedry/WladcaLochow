@@ -1731,8 +1731,9 @@ public final class Aplikacja {
 
     /** Legenda strzałek porównania, wspólna dla okien z porównaniem. */
     private static Dialog.Linia legendaPorownania(String zCzym) {
-        return Dialog.Linia.z(Wiersze.k("▲", Paleta.ZIELEN), Wiersze.slaby(" lepiej niż " + zCzym + "   "),
-                Wiersze.k("▼", Paleta.CZERWIEN), Wiersze.slaby(" gorzej"));
+        return Dialog.Linia.z(Wiersze.slaby("▲▼ więcej albo mniej niż " + zCzym + "   "),
+                Wiersze.k("zielone", Paleta.ZIELEN), Wiersze.slaby(" lepiej   "),
+                Wiersze.k("czerwone", Paleta.CZERWIEN), Wiersze.slaby(" gorzej"));
     }
 
     /** Wiersz tabeli z rozkazem: niedostępny jest przygaszony, a powód trafia do opisu na dole. */
