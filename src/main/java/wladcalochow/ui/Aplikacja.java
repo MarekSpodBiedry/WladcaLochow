@@ -24,6 +24,7 @@ import wladcalochow.model.Potwor;
 import wladcalochow.model.Walka;
 import wladcalochow.model.Zdarzenie;
 import wladcalochow.model.strategia.CechaMinistra;
+import wladcalochow.model.strategia.Dodatki;
 import wladcalochow.model.strategia.OcenaAtaku;
 import wladcalochow.model.strategia.Postawa;
 import wladcalochow.model.strategia.RaportZwiadu;
@@ -606,7 +607,8 @@ public final class Aplikacja {
         int wysPotworow = h - 12 - wysRad;
         List<Potwor> potwory = wedlugMocy(loch.getListaPotworow());
         e.ramka(x, y + 12, w, wysPotworow, Paleta.RAMKA, Paleta.PANEL,
-                "Potwory " + potwory.size() + "/" + Loch.POJEMNOSC, Paleta.ZIELEN);
+                "Potwory " + (potwory.size() + loch.naWyprawie().size()) + "/" + Loch.POJEMNOSC
+                        + (loch.naWyprawie().isEmpty() ? "" : " · w drodze " + loch.naWyprawie().size()), Paleta.ZIELEN);
         listaIstot(e, x + 1, y + 13, w - 2, wysPotworow - 2, potwory, null);
         legenda(e, x, y + 12 + wysPotworow - 1, w, "★ poziom  ♥ życie  ☻ morale");
         if (wysRad > 0) {
@@ -643,6 +645,9 @@ public final class Aplikacja {
                 case Rozkaz.Zwolnienie r -> new String[] {"O", "Zwolnij: " + r.potwor().getImie(), rada.powod()};
                 case Rozkaz.Szpital r -> new String[] {"O", "Szpital: " + r.potwor().getImie(), rada.powod()};
                 case Rozkaz.Premia r -> new String[] {"O", "Premia: " + r.potwor().getImie(), rada.powod()};
+                case Rozkaz.Wyprawa r -> new String[] {"O", "Wyprawa: " + r.potwory().size() + " potwory", rada.powod()};
+                case Rozkaz.Inwestycja r -> new String[] {"B", "Inwestycja " + r.procent() + "%", rada.powod()};
+                case Rozkaz.DokladnyZwiad r -> new String[] {"P", "Dokładny zwiad", rada.powod()};
             });
         }
         return wiersze;
@@ -1945,7 +1950,28 @@ public final class Aplikacja {
                     Wiersze.komorka(kto, Paleta.TEKST)), List.of(Dialog.Linia.tekst(opis, Paleta.TEKST)),
                     new Rozkaz.LimitRekrutacji(procent)));
         }
-        dialog = Dialog.zLiniami("Budżet rekrutacji", List.of(pasekRozkazow()), opcje, this::zamknijDialog);
+        // Inwestycje: po limitach, żeby limity miały stałe numery.
+        opcje.add(Wiersze.odstep());
+        opcje.add(Wiersze.sekcja("INWESTYCJA", "złoto wraca po " + Dodatki.INWESTYCJA_DNI + " dniach z zyskiem albo przepada"));
+        for (int procent : new int[] {25, 50}) {
+            Rozkaz r = new Rozkaz.Inwestycja(procent);
+            int kwota = gra.koszt(r);
+            opcje.add(wierszRozkazu(0, Wiersze.wiersz(Wiersze.komorka(Wiersze.g("Inwestuj " + procent + "%", Paleta.TEKST)),
+                            Wiersze.komorka(kwota + " → " + Math.round(kwota * (1 + Dodatki.INWESTYCJA_ZYSK)) + " złota",
+                                    Paleta.ZLOTO),
+                            Wiersze.komorka("za " + Dodatki.INWESTYCJA_DNI + " dni, ryzyko "
+                                    + Math.round(Dodatki.INWESTYCJA_RYZYKO * 100) + "%", Paleta.TEKST)),
+                    List.of(Dialog.Linia.tekst("Oddajesz " + procent + "% skarbca kupcom. Po " + Dodatki.INWESTYCJA_DNI
+                            + " dniach wraca z zyskiem " + Math.round(Dodatki.INWESTYCJA_ZYSK * 100) + "%, ale z szansą "
+                            + Math.round(Dodatki.INWESTYCJA_RYZYKO * 100) + "% przepada. Dziś mniej złota ściąga słabsze "
+                            + "ataki, za to w dniu zwrotu pełny skarbiec ściągnie silniejsze.", Paleta.TEKST)), r));
+        }
+        List<Dialog.Linia> wstep = new ArrayList<>(List.of(pasekRozkazow()));
+        for (Loch.Inwestycja i : gra.getLoch().getInwestycje()) {
+            wstep.add(Dialog.Linia.z(Wiersze.slaby("Zainwestowane "), Wiersze.g(i.getKwota() + " złota", Paleta.ZLOTO),
+                    Wiersze.slaby(" · wraca za " + i.getDniDoZwrotu() + " dni")));
+        }
+        dialog = Dialog.zLiniami("Budżet i inwestycje", wstep, opcje, this::zamknijDialog);
     }
 
     // ---- postawa ----
@@ -2008,6 +2034,13 @@ public final class Aplikacja {
             opcje.add(wierszRozkazu(0, Wiersze.wiersz(nazwa, Wiersze.komorka(postawaKrotko(postawa), Paleta.TEKST), koszt),
                     List.of(Dialog.Linia.tekst(postawa.opis(), Paleta.TEKST)), new Rozkaz.ZmianaPostawy(postawa)));
         }
+        // Dokładny zwiad: zawsze ostatni na liście, żeby postawy miały stałe numery.
+        Rozkaz rZwiad = new Rozkaz.DokladnyZwiad();
+        opcje.add(wierszRozkazu(0, Wiersze.wiersz(Wiersze.komorka(Wiersze.g("Dokładny zwiad", Paleta.TEKST)),
+                        Wiersze.komorka("dokładna liczba i cena łapówki", Paleta.TEKST),
+                        raport.spokoj() ? Wiersze.komorka("–", Paleta.TEKST_SLABY) : kosztKomorka(gra.koszt(rZwiad))),
+                List.of(Dialog.Linia.tekst("Zwiadowcy podchodzą bliżej i liczą dokładnie: wiesz, ilu bohaterów przyjdzie "
+                        + "i ile dokładnie kosztuje łapówka. Zużywa rozkaz.", Paleta.TEKST)), rZwiad));
         dialog = Dialog.zLiniami("Postawa wobec ataku", List.of(pasekRozkazow(), liniaZwiadu(), liniaOceny()), opcje,
                 this::zamknijDialog);
     }
@@ -2161,6 +2194,18 @@ public final class Aplikacja {
                         + "żołd za każdy dzień, który i tak by przeleżał (co najmniej " + Rozkaz.Szpital.MIN_KOSZT
                         + " złota). Dzisiejszy atak jest już w drodze, więc szpital go nie osłabi.", Paleta.TEKST)),
                 rSzpital));
+        // Wyprawa: potwór rusza na kilka dni po doświadczenie, a jego łóżko w lochu czeka na powrót.
+        Rozkaz rWyprawa = new Rozkaz.Wyprawa(List.of(potwor));
+        opcje.add(wierszRozkazu(0, Wiersze.wiersz(Wiersze.komorka(Wiersze.g("Wyprawa", Paleta.TEKST)),
+                        Wiersze.komorka(Wiersze.slaby("wraca za " + Dodatki.WYPRAWA_DNI + " dni z "),
+                                Wiersze.k("+" + Dodatki.WYPRAWA_POZIOMY + "★", Paleta.ZIELEN),
+                                Wiersze.slaby(" albo wcale")),
+                        kosztKomorka(gra.koszt(rWyprawa))),
+                List.of(Dialog.Linia.tekst("Potwór rusza na wyprawę na " + Dodatki.WYPRAWA_DNI + " dni. Wraca silniejszy o "
+                        + Dodatki.WYPRAWA_POZIOMY + " poziomy, ale z szansą " + Math.round(Dodatki.WYPRAWA_SMIERC * 100)
+                        + "% nie wraca wcale. W tym czasie nie walczy i nie kopie, a jego łóżko w lochu czeka zajęte: "
+                        + "minister nie przyjmie nikogo na jego miejsce. Koszt to zaopatrzenie na drogę.", Paleta.TEKST)),
+                rWyprawa));
         opcje.add(Dialog.Opcja.wiersz(0, Wiersze.wiersz(Wiersze.komorka(Wiersze.g("Wróć", Paleta.TEKST)),
                         Wiersze.komorka("bez rozkazu", Paleta.TEKST_SLABY), Wiersze.komorka("", Paleta.TEKST)),
                 List.of(Dialog.Linia.tekst("Wróć do listy potworów.", Paleta.TEKST)), true, this::dialogPotwory));

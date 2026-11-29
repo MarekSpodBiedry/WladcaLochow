@@ -20,6 +20,7 @@ import wladcalochow.model.Zdarzenie.Informacja;
 import wladcalochow.model.Zdarzenie.Ton;
 import wladcalochow.model.strategia.OcenaAtaku;
 import wladcalochow.model.strategia.RodzajRozkazu;
+import wladcalochow.model.strategia.Dodatki;
 import wladcalochow.model.strategia.Rozkaz;
 import wladcalochow.model.strategia.Ulepszenie;
 
@@ -118,6 +119,10 @@ public class Gra implements Serializable {
             case Rozkaz.Zwolnienie r -> "ZWOLNIJ P" + (potwory.indexOf(r.potwor()) + 1);
             case Rozkaz.Szpital r -> "SZPITAL P" + (potwory.indexOf(r.potwor()) + 1);
             case Rozkaz.ZakupUlepszenia r -> "ULEPSZENIE " + r.ulepszenie().name();
+            case Rozkaz.Wyprawa r -> "WYPRAWA " + r.potwory().stream().map(p -> "P" + (potwory.indexOf(p) + 1))
+                    .collect(Collectors.joining(" "));
+            case Rozkaz.Inwestycja r -> "INWESTYCJA " + r.procent();
+            case Rozkaz.DokladnyZwiad r -> "ZWIAD";
         };
     }
 
@@ -137,6 +142,7 @@ public class Gra implements Serializable {
             loguj(new Informacja("Kadry obejmuje " + nastepnyMinisterPracy + ".", Ton.NEUTRALNY));
             nastepnyMinisterPracy = null;
         }
+        rozliczWyprawyIInwestycje();
         dzien = GeneratorZdarzen.nowyDzien(numerDnia, loch, los, samouczek);
         if (samouczek) {
             dzien.ustawLimitRozkazow(Samouczek.rozkazyNaDzien(numerDnia));
@@ -161,6 +167,38 @@ public class Gra implements Serializable {
         }
     }
 
+    /** Poranek: potwory wracają z wypraw (albo nie), inwestycje zwracają się z zyskiem (albo przepadają). */
+    private void rozliczWyprawyIInwestycje() {
+        for (Loch.Wyprawa wyprawa : loch.uplywWypraw()) {
+            List<String> wrocili = new ArrayList<>();
+            List<String> zgineli = new ArrayList<>();
+            for (Potwor p : wyprawa.getUczestnicy()) {
+                if (los.nextDouble() < Dodatki.WYPRAWA_SMIERC) {
+                    zgineli.add(p.getImie());
+                } else {
+                    int awanse = p.awansuj(Dodatki.WYPRAWA_POZIOMY);
+                    loch.zatrudnij(p);
+                    wrocili.add(p.getImie() + (awanse > 0 ? " (+" + awanse + "★)" : ""));
+                }
+            }
+            if (!wrocili.isEmpty()) {
+                loguj(new Informacja("Z wyprawy wracają: " + String.join(", ", wrocili) + ".", Ton.DOBRY));
+            }
+            if (!zgineli.isEmpty()) {
+                loguj(new Informacja("Z wyprawy nie wrócili: " + String.join(", ", zgineli) + ".", Ton.ALARM));
+            }
+        }
+        for (Loch.Inwestycja inwestycja : loch.uplywInwestycji()) {
+            if (los.nextDouble() < Dodatki.INWESTYCJA_RYZYKO) {
+                loguj(new Informacja("Inwestycja przepadła: " + inwestycja.getKwota() + " złota nie wróci.", Ton.ALARM));
+            } else {
+                int zwrot = (int) Math.round(inwestycja.getKwota() * (1 + Dodatki.INWESTYCJA_ZYSK));
+                loch.getSkarbiec().wplac(zwrot);
+                loguj(new Informacja("Inwestycja się zwróciła: +" + zwrot + " złota.", Ton.ZLOTO));
+            }
+        }
+    }
+
     // ---- rozkazy Władcy ----
 
     public int koszt(Rozkaz rozkaz) {
@@ -179,6 +217,11 @@ public class Gra implements Serializable {
             case Rozkaz.LimitRekrutacji r -> 0;
             case Rozkaz.ZmianaPostawy r -> 0;
             case Rozkaz.Zwolnienie r -> 0;
+            case Rozkaz.Wyprawa r -> (int) Math.round(Dodatki.WYPRAWA_KOSZT * Dodatki.WYPRAWA_DNI
+                    * r.potwory().stream().mapToInt(Potwor::getZold).sum());
+            case Rozkaz.Inwestycja r -> (int) ((long) loch.getSkarbiec().getZloto() * r.procent() / 100);
+            case Rozkaz.DokladnyZwiad r -> dzien == null ? 0 : Math.max(Dodatki.ZWIAD_MIN,
+                    (int) Math.round(Dodatki.ZWIAD_CENA * dzien.getRaport().lapowkaMax()));
         };
     }
 
@@ -207,6 +250,14 @@ public class Gra implements Serializable {
                     : !r.potwor().czyRanny() ? "Ten potwór nie jest ranny" : null;
             case Rozkaz.ZakupUlepszenia r ->
                     loch.poziom(r.ulepszenie()) >= Ulepszenie.MAX_POZIOM ? "Najwyższy poziom" : null;
+            case Rozkaz.Wyprawa r -> r.potwory().isEmpty() ? "Nikt nie wyrusza"
+                    : r.potwory().size() > Dodatki.WYPRAWA_MAKS ? "Najwyżej " + Dodatki.WYPRAWA_MAKS + " na wyprawę"
+                    : !loch.getListaPotworow().containsAll(r.potwory()) ? "Nie ma takiego potwora"
+                    : r.potwory().stream().anyMatch(Potwor::czyRanny) ? "Ranni nie ruszają na wyprawę"
+                    : r.potwory().size() >= loch.getListaPotworow().size() ? "Ktoś musi zostać w lochu" : null;
+            case Rozkaz.Inwestycja r -> koszt(r) < 10 ? "Za mało złota do zainwestowania" : null;
+            case Rozkaz.DokladnyZwiad r -> dzien.getRaport().spokoj() ? "Nikt się nie zbliża"
+                    : dzien.czyDokladnyZwiad() ? "Zwiad jest już dokładny" : null;
         };
         if (powod == null && koszt(rozkaz) > loch.getSkarbiec().getZloto()) {
             powod = "Za mało złota (potrzeba " + koszt(rozkaz) + ")";
@@ -263,6 +314,19 @@ public class Gra implements Serializable {
             case Rozkaz.ZakupUlepszenia r -> {
                 loch.ulepsz(r.ulepszenie());
                 yield r.ulepszenie().nazwa() + " ma teraz poziom " + loch.poziom(r.ulepszenie());
+            }
+            case Rozkaz.Wyprawa r -> {
+                loch.wyslijNaWyprawe(r.potwory(), Dodatki.WYPRAWA_DNI);
+                yield "na wyprawę ruszają: " + r.potwory().stream().map(Potwor::getImie)
+                        .collect(Collectors.joining(", ")) + ". Ich łóżka czekają " + Dodatki.WYPRAWA_DNI + " dni";
+            }
+            case Rozkaz.Inwestycja r -> {
+                loch.zainwestuj(koszt, Dodatki.INWESTYCJA_DNI);
+                yield koszt + " złota zainwestowane na " + Dodatki.INWESTYCJA_DNI + " dni";
+            }
+            case Rozkaz.DokladnyZwiad r -> {
+                dzien.dokladnyZwiad(loch);
+                yield "zwiadowcy liczą dokładnie: " + dzien.getRaport().opis();
             }
         };
         String cena = koszt > 0 ? ". Koszt: " + koszt + " złota" : "";

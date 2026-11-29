@@ -253,6 +253,16 @@ final class MostClaude {
     /** Zamienia polecenie na rozkaz. Numery potworów i ministrów odnoszą się do porannej listy. */
     static Rozkaz rozkaz(String polecenie, Gra gra) {
         String[] czesci = polecenie.trim().toUpperCase(Locale.ROOT).split("\\s+");
+        if (czesci[0].equals("ZWIAD") && czesci.length == 1) {
+            return new Rozkaz.DokladnyZwiad();
+        }
+        if (czesci[0].equals("WYPRAWA") && czesci.length >= 2) {
+            List<Potwor> uczestnicy = new ArrayList<>();
+            for (int i = 1; i < czesci.length; i++) {
+                uczestnicy.add(element(gra.getLoch().getListaPotworow(), czesci[i], "P"));
+            }
+            return new Rozkaz.Wyprawa(uczestnicy);
+        }
         if (czesci.length != 2) {
             throw new IllegalArgumentException("Nieznane polecenie: " + polecenie);
         }
@@ -260,6 +270,7 @@ final class MostClaude {
         return switch (czesci[0]) {
             case "POSTAWA" -> new Rozkaz.ZmianaPostawy(Postawa.valueOf(argument));
             case "LIMIT" -> new Rozkaz.LimitRekrutacji(Integer.parseInt(argument));
+            case "INWESTYCJA" -> new Rozkaz.Inwestycja(Integer.parseInt(argument));
             case "ULEPSZENIE" -> new Rozkaz.ZakupUlepszenia(Ulepszenie.valueOf(argument));
             case "PREMIA" -> new Rozkaz.Premia(element(gra.getLoch().getListaPotworow(), argument, "P"));
             case "ZWOLNIJ" -> new Rozkaz.Zwolnienie(element(gra.getLoch().getListaPotworow(), argument, "P"));

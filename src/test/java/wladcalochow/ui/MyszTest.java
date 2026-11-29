@@ -80,7 +80,7 @@ class MyszTest {
         a.obsluz(new Wejscie.Klik(budzet[0] + 1, budzet[1] + 1));
         a.rysuj();
         assertTrue(a.czyDialog());
-        assertTrue(a.klatka().tekst().contains("Budżet rekrutacji"));
+        assertTrue(a.klatka().tekst().contains("Budżet i inwestycje"));
     }
 
     @Test

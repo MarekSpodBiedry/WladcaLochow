@@ -45,7 +45,113 @@ public class Loch implements Serializable {
     }
 
     public int wolneMiejsca() {
-        return Math.max(0, POJEMNOSC - listaPotworow.size());
+        return Math.max(0, POJEMNOSC - listaPotworow.size() - naWyprawie().size());
+    }
+
+    // ---- wyprawy i inwestycje (pola dodane w 1.13; w starszych zapisach są null) ----
+
+    /** Grupa potworów na wyprawie: wraca po podanej liczbie poranków. Ich łóżka w lochu czekają. */
+    public static final class Wyprawa implements Serializable {
+        private static final long serialVersionUID = 1L;
+        private final List<Potwor> uczestnicy;
+        private int dniDoPowrotu;
+
+        Wyprawa(List<Potwor> uczestnicy, int dni) {
+            this.uczestnicy = new ArrayList<>(uczestnicy);
+            this.dniDoPowrotu = dni;
+        }
+
+        public List<Potwor> getUczestnicy() {
+            return Collections.unmodifiableList(uczestnicy);
+        }
+
+        public int getDniDoPowrotu() {
+            return dniDoPowrotu;
+        }
+    }
+
+    /** Złoto zainwestowane na kilka dni. */
+    public static final class Inwestycja implements Serializable {
+        private static final long serialVersionUID = 1L;
+        private final int kwota;
+        private int dniDoZwrotu;
+
+        Inwestycja(int kwota, int dni) {
+            this.kwota = kwota;
+            this.dniDoZwrotu = dni;
+        }
+
+        public int getKwota() {
+            return kwota;
+        }
+
+        public int getDniDoZwrotu() {
+            return dniDoZwrotu;
+        }
+    }
+
+    private List<Wyprawa> wyprawy;
+    private List<Inwestycja> inwestycje;
+
+    public List<Wyprawa> getWyprawy() {
+        return wyprawy == null ? List.of() : Collections.unmodifiableList(wyprawy);
+    }
+
+    /** Wszyscy potworzy, którzy są teraz na wyprawie (nie walczą, nie kopią, nie biorą żołdu). */
+    public List<Potwor> naWyprawie() {
+        return wyprawy == null ? List.of() : wyprawy.stream().flatMap(w -> w.uczestnicy.stream()).toList();
+    }
+
+    /** Wysyła potwory z lochu na wyprawę. */
+    public void wyslijNaWyprawe(List<Potwor> uczestnicy, int dni) {
+        if (wyprawy == null) {
+            wyprawy = new ArrayList<>();
+        }
+        listaPotworow.removeAll(uczestnicy);
+        wyprawy.add(new Wyprawa(uczestnicy, dni));
+    }
+
+    /** Kolejny poranek: zwraca wyprawy, które właśnie wróciły (ich uczestników trzeba rozliczyć i przyjąć). */
+    public List<Wyprawa> uplywWypraw() {
+        if (wyprawy == null) {
+            return List.of();
+        }
+        List<Wyprawa> wrocily = new ArrayList<>();
+        for (Wyprawa w : wyprawy) {
+            w.dniDoPowrotu--;
+            if (w.dniDoPowrotu <= 0) {
+                wrocily.add(w);
+            }
+        }
+        wyprawy.removeAll(wrocily);
+        return wrocily;
+    }
+
+    public List<Inwestycja> getInwestycje() {
+        return inwestycje == null ? List.of() : Collections.unmodifiableList(inwestycje);
+    }
+
+    public void zainwestuj(int kwota, int dni) {
+        if (inwestycje == null) {
+            inwestycje = new ArrayList<>();
+        }
+        inwestycje.add(new Inwestycja(kwota, dni));
+    }
+
+    /** Kolejny poranek: zwraca inwestycje, którym właśnie minął termin. */
+    public List<Inwestycja> uplywInwestycji() {
+        if (inwestycje == null) {
+            return List.of();
+        }
+        List<Inwestycja> gotowe = new ArrayList<>();
+        for (Inwestycja i : inwestycje) {
+            i.dniDoZwrotu--;
+            if (i.dniDoZwrotu <= 0) {
+                gotowe.add(i);
+            }
+        }
+        inwestycje.removeAll(gotowe);
+        return gotowe;
     }
 
     /** Udana obrona zeruje licznik porażek, przegrana go zwiększa. Każda walka zeruje licznik łapówek. */

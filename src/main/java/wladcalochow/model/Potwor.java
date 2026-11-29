@@ -89,6 +89,18 @@ public abstract class Potwor extends Istota {
         return awans;
     }
 
+    /** Awans o kilka poziomów naraz (powrót z wyprawy). Zwraca, o ile poziomów faktycznie awansował. */
+    public int awansuj(int poziomy) {
+        int awanse = 0;
+        while (awanse < poziomy && poziom < MAX_POZIOM) {
+            poziom++;
+            wzmocnij(AWANS);
+            zold = (int) Math.ceil(zold * (1 + AWANS));
+            awanse++;
+        }
+        return awanse;
+    }
+
     private int progAwansu() {
         return 3 * poziom;
     }

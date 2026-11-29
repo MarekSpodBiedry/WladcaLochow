@@ -103,6 +103,49 @@ public sealed interface Rozkaz {
         }
     }
 
+    /** Wyprawa: potwory ruszają na kilka dni po doświadczenie; ich miejsca w lochu czekają na powrót. */
+    record Wyprawa(java.util.List<Potwor> potwory) implements Rozkaz {
+        public Wyprawa {
+            potwory = java.util.List.copyOf(potwory);
+        }
+
+        @Override
+        public RodzajRozkazu rodzaj() {
+            return RodzajRozkazu.POTWORY;
+        }
+
+        @Override
+        public String nazwa() {
+            return "Wyprawa: " + potwory.stream().map(Potwor::getImie).collect(java.util.stream.Collectors.joining(", "));
+        }
+    }
+
+    /** Inwestycja: część skarbca wraca po kilku dniach z zyskiem albo przepada. */
+    record Inwestycja(int procent) implements Rozkaz {
+        @Override
+        public RodzajRozkazu rodzaj() {
+            return RodzajRozkazu.BUDZET;
+        }
+
+        @Override
+        public String nazwa() {
+            return "Inwestycja: " + procent + "% skarbca";
+        }
+    }
+
+    /** Dokładny zwiad: dokładna liczba bohaterów i cena łapówki na dziś. */
+    record DokladnyZwiad() implements Rozkaz {
+        @Override
+        public RodzajRozkazu rodzaj() {
+            return RodzajRozkazu.POSTAWA;
+        }
+
+        @Override
+        public String nazwa() {
+            return "Dokładny zwiad";
+        }
+    }
+
     record ZakupUlepszenia(Ulepszenie ulepszenie) implements Rozkaz {
         @Override
         public RodzajRozkazu rodzaj() {

@@ -38,7 +38,8 @@ class StaleNumeryOpcjiTest {
         Aplikacja zdrowy = poranek(katalog.resolve("a"));
         String ekranZdrowego = oknoPierwszegoPotwora(zdrowy);
         assertTrue(opcja(ekranZdrowego, 3, "Szpital"), "zdrowy też widzi przygaszony szpital:\n" + ekranZdrowego);
-        assertTrue(opcja(ekranZdrowego, 4, "Wróć"), ekranZdrowego);
+        assertTrue(opcja(ekranZdrowego, 4, "Wyprawa"), ekranZdrowego);
+        assertTrue(opcja(ekranZdrowego, 5, "Wróć"), ekranZdrowego);
 
         Aplikacja ranny = poranek(katalog.resolve("b"));
         for (Potwor p : ranny.gra().getLoch().getListaPotworow()) {
@@ -46,6 +47,7 @@ class StaleNumeryOpcjiTest {
         }
         String ekranRannego = oknoPierwszegoPotwora(ranny);
         assertTrue(opcja(ekranRannego, 3, "Szpital"), ekranRannego);
-        assertTrue(opcja(ekranRannego, 4, "Wróć"), ekranRannego);
+        assertTrue(opcja(ekranRannego, 4, "Wyprawa"), ekranRannego);
+        assertTrue(opcja(ekranRannego, 5, "Wróć"), ekranRannego);
     }
 }

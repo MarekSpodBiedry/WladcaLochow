@@ -43,7 +43,7 @@ public class DzienGry implements Serializable {
     private final List<Bohater> bohaterowie;
     private final List<MinisterFinansow> kandydaciFinansow;
     private final List<MinisterPracy> kandydaciPracy;
-    private final RaportZwiadu raport;
+    private RaportZwiadu raport;
     private final BilansDnia bilans;
 
     private int zlotoPrzedWalka;
@@ -517,6 +517,23 @@ public class DzienGry implements Serializable {
 
     public List<MinisterPracy> getKandydaciPracy() {
         return List.copyOf(kandydaciPracy);
+    }
+
+    /** Dokładny zwiad: raport z prawdziwą liczbą bohaterów, ich siłą i ceną łapówki. */
+    public void dokladnyZwiad(Loch loch) {
+        if (bohaterowie.isEmpty()) {
+            raport = new RaportZwiadu(0, 0, null, 0, 0, 0);
+            return;
+        }
+        int cena = kosztPrzekupstwa(loch);
+        int sila = (int) Math.round(wartoscOddzialu(bohaterowie) * loch.mnoznikLapowki());
+        raport = new RaportZwiadu(bohaterowie.size(), bohaterowie.size(), bohaterowie.get(0).nazwaRodzaju(), sila,
+                cena, cena);
+    }
+
+    public boolean czyDokladnyZwiad() {
+        return raport.lapowkaOd() > 0 && raport.lapowkaOd() == raport.lapowkaDo()
+                && raport.minBohaterow() == raport.maxBohaterow() && raport.minBohaterow() == bohaterowie.size();
     }
 
     public RaportZwiadu getRaport() {
