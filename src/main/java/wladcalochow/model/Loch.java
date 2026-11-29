@@ -67,19 +67,29 @@ public class Loch implements Serializable {
     /** Każda kolejna łapówka bez walki pomiędzy jest droższa: bohaterowie wiedzą, że loch płaci. */
     public static final double DROZEJ_ZA_KOLEJNA_LAPOWKE = 0.5;
 
+    /**
+     * Każda zapłacona łapówka podnosi cenę kolejnych na stałe: wieść, że loch płaci, niesie się po krainie
+     * (Marek 29.11.2026). Bez tego najlepsza strategia to płacić co drugi dzień bez końca, a gra trwała
+     * 350+ dni i nudziła. Przy +3% dobry gracz gra zwykle ok. 175 dni, a 350 to wynik wyjątkowy.
+     */
+    public static final double DROZEJ_NA_STALE = 0.03;
+
     private int lapowkiZRzedu;
+    /** Wszystkie zapłacone łapówki w grze (pole od 1.13; starsze zapisy: 0). */
+    private int lapowkiRazem;
 
     public void zanotujLapowke() {
         lapowkiZRzedu++;
+        lapowkiRazem++;
     }
 
     public int getLapowkiZRzedu() {
         return lapowkiZRzedu;
     }
 
-    /** Mnożnik ceny łapówki: 1 przy pierwszej, potem +50% za każdą kolejną bez walki pomiędzy. */
+    /** Mnożnik ceny łapówki: +50% za każdą łapówkę z rzędu bez walki i +3% na stałe za każdą w całej grze. */
     public double mnoznikLapowki() {
-        return 1 + DROZEJ_ZA_KOLEJNA_LAPOWKE * lapowkiZRzedu;
+        return (1 + DROZEJ_ZA_KOLEJNA_LAPOWKE * lapowkiZRzedu) * (1 + DROZEJ_NA_STALE * lapowkiRazem);
     }
 
     public int getPorazkiZRzedu() {

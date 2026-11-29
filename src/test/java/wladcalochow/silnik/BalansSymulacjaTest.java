@@ -309,7 +309,8 @@ class BalansSymulacjaTest {
         assertTrue(poczatek20 < 60, "kto zadbał tylko o początek, też szybko przegrywa: mediana " + poczatek20);
         assertTrue(rozsadny >= 1.6 * bierny, "przeciętna gra wyraźnie dłuższa niż bierna: przeciętny " + rozsadny
                 + ", bierny " + bierny);
-        assertTrue(ekspert > 4 * poczatek20, "długa gra wymaga decyzji przez całą grę: ekspert " + ekspert
+        // 3,5×: od 29.11 gra jest krótsza (łapówka +3% na stałe), a bierny i „tylko początek” się nie zmienili.
+        assertTrue(ekspert > 3.5 * poczatek20, "długa gra wymaga decyzji przez całą grę: ekspert " + ekspert
                 + ", tylko początek " + poczatek20);
     }
 
