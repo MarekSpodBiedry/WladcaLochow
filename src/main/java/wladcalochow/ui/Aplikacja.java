@@ -1738,19 +1738,18 @@ public final class Aplikacja {
         if (powod != null) {
             pelny.add(Dialog.Linia.tekst("Niedostępne: " + powod.toLowerCase() + ".", Paleta.CZERWIEN));
         } else if (gra.koszt(rozkaz) > 0) {
-            // Skutek zamiast rachunku: co się stanie z dzisiejszymi wydatkami po tym zakupie.
+            // Skutek zamiast rachunku. Ostrzeżenie (!) tylko przy łapówce: pomiar 29.11 pokazał, że ostrzeżenia
+            // o pensjach i żołdzie odradzały opłacalne zakupy (gracz, który ich słuchał, grał krócej).
             int koszt = gra.koszt(rozkaz);
-            int konieczne = gra.brakNaKonieczne(koszt);
-            int wszystko = gra.brakPoWydaniu(koszt);
-            String lapowka = gra.zaplanowanaLapowka() > 0 ? ", łapówkę" : "";
-            pelny.add(konieczne > 0
-                    ? Dialog.Linia.tekst("✖ Zabraknie " + konieczne + " złota na pensje ministrów: minister bez "
-                            + "pensji odchodzi, a urząd przejmuje stażysta.", Paleta.CZERWIEN)
-                    : wszystko > 0
-                    ? Dialog.Linia.tekst("! Zabraknie " + wszystko + " złota na żołd" + lapowka + ": części potworów "
-                            + "spadnie morale" + (lapowka.isEmpty() ? "" : " albo łapówka nie zostanie zapłacona")
-                            + ". Za to mniej złota w skarbcu ściąga słabsze ataki.", Paleta.ZLOTO)
-                    : Dialog.Linia.tekst("✔ Starczy na pensje" + lapowka + " i cały żołd.", Paleta.ZIELEN));
+            int naLapowke = gra.brakNaLapowke(koszt);
+            if (naLapowke > 0) {
+                pelny.add(Dialog.Linia.tekst("! Po tym zakupie może zabraknąć do " + naLapowke + " złota na łapówkę. "
+                        + "Bohaterowie przyjdą wtedy ośmieleni, a cena łapówki nie spadnie.", Paleta.CZERWIEN));
+            }
+            if (gra.brakNaKonieczne(koszt) > 0) {
+                pelny.add(Dialog.Linia.tekst("Zabraknie na pensje: minister bez pensji odejdzie, a urząd przejmie "
+                        + "stażysta.", Paleta.TEKST_SLABY));
+            }
         }
         return Dialog.Opcja.wiersz(tabela, komorki, pelny, powod == null, () -> {
             gra.wykonajRozkaz(rozkaz);
@@ -1759,19 +1758,15 @@ public final class Aplikacja {
         });
     }
 
-    /**
-     * Koszt rozkazu do kolumny „Koszt”: złoty z ✔, gdy po wydatku starczy na dzisiejsze koszty,
-     * czerwony z ✖, gdy zabraknie; kreska, gdy darmowy.
-     */
+    /** Koszt rozkazu do kolumny „Koszt”: z „!”, gdy po wydatku może zabraknąć na zaplanowaną łapówkę. */
     private List<Dialog.Kawalek> kosztKomorka(int koszt) {
         if (koszt <= 0) {
             return Wiersze.komorka("–", Paleta.TEKST_SLABY);
         }
-        boolean konieczne = gra.brakNaKonieczne(koszt) > 0;
-        boolean zold = gra.brakPoWydaniu(koszt) > 0;
-        int kolor = konieczne ? Paleta.CZERWIEN : zold ? Paleta.ZLOTO : Paleta.ZIELEN;
-        return Wiersze.komorka(Wiersze.g(String.valueOf(koszt), konieczne ? Paleta.CZERWIEN : Paleta.ZLOTO),
-                Wiersze.k(konieczne ? " ✖" : zold ? " !" : " ✔", kolor));
+        boolean lapowka = gra.brakNaLapowke(koszt) > 0;
+        return lapowka
+                ? Wiersze.komorka(Wiersze.g(String.valueOf(koszt), Paleta.ZLOTO), Wiersze.k(" !", Paleta.CZERWIEN))
+                : Wiersze.komorka(Wiersze.g(String.valueOf(koszt), Paleta.ZLOTO));
     }
 
     // ---- ministrowie ----
@@ -1795,12 +1790,27 @@ public final class Aplikacja {
         return wada == null ? Wiersze.komorka("–", Paleta.TEKST_SLABY) : Wiersze.komorka("−" + wada.nazwa(), Paleta.CZERWIEN);
     }
 
+    /**
+     * Imię kandydata ze strzałką, gdy jego cecha i wada razem są wyraźnie lepsze (▲) albo gorsze (▼) niż u obecnego
+     * ministra. To informacja, a nie polecenie: o wyborze decydują też styl i cena.
+     */
+    private static List<Dialog.Kawalek> imieZOcena(String imie, int roznica) {
+        if (roznica >= 2) {
+            return Wiersze.komorka(Wiersze.g(imie, Paleta.TEKST), Wiersze.k(" ▲", Paleta.ZIELEN));
+        }
+        if (roznica <= -2) {
+            return Wiersze.komorka(Wiersze.g(imie, Paleta.TEKST), Wiersze.k(" ▼", Paleta.CZERWIEN));
+        }
+        return Wiersze.komorka(Wiersze.g(imie, Paleta.TEKST));
+    }
+
     /** Komórki ministra finansów; porównanie z obecnym, gdy jest (null: bez strzałek). */
     private static List<List<Dialog.Kawalek>> komorkiFinansow(MinisterFinansow m, MinisterFinansow obecny, int przychod,
                                                             List<Dialog.Kawalek> koszt) {
         MinisterFinansow wzor = obecny == null ? m : obecny;
         List<List<Dialog.Kawalek>> w = new ArrayList<>(Wiersze.wiersz(
-                Wiersze.komorka(Wiersze.g(m.getImie(), Paleta.TEKST)),
+                imieZOcena(m.getImie(), obecny == null ? 0 : Ekspert.ocena(m.getCecha(), m.getWada())
+                        - Ekspert.ocena(obecny.getCecha(), obecny.getWada())),
                 Wiersze.komorka(m.nazwaRodzaju(), Paleta.TEKST),
                 Wiersze.porownaj(pensjaKrotko(m.getPensja(), m.ma(WadaMinistra.CHCIWY)), m.pensjaDnia(przychod),
                         wzor.pensjaDnia(przychod), false),
@@ -1817,7 +1827,8 @@ public final class Aplikacja {
                                                          List<Dialog.Kawalek> koszt) {
         MinisterPracy wzor = obecny == null ? m : obecny;
         List<List<Dialog.Kawalek>> w = new ArrayList<>(Wiersze.wiersz(
-                Wiersze.komorka(Wiersze.g(m.getImie(), Paleta.TEKST)),
+                imieZOcena(m.getImie(), obecny == null ? 0 : Ekspert.ocena(m.getCecha(), m.getWada())
+                        - Ekspert.ocena(obecny.getCecha(), obecny.getWada())),
                 Wiersze.komorka(m.nazwaRodzaju(), Paleta.TEKST),
                 Wiersze.porownaj(pensjaKrotko(m.getPensja(), m.ma(WadaMinistra.CHCIWY)), m.pensjaDnia(przychod),
                         wzor.pensjaDnia(przychod), false),

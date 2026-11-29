@@ -386,6 +386,12 @@ public class Gra implements Serializable {
         return Math.max(0, pensjeDzis() - (loch.getSkarbiec().getZloto() - wydatek));
     }
 
+    /** O ile złota może zabraknąć na zaplanowaną łapówkę (górna granica widełek), jeśli teraz wydamy kwotę. */
+    public int brakNaLapowke(int wydatek) {
+        int lapowka = zaplanowanaLapowka();
+        return lapowka <= 0 ? 0 : Math.max(0, lapowka - (loch.getSkarbiec().getZloto() - wydatek));
+    }
+
     /** O ile złota zabraknie na wszystko dzisiaj (konieczne i żołd), jeśli teraz wydamy podaną kwotę (0: starczy). */
     public int brakPoWydaniu(int wydatek) {
         return Math.max(0, kosztyDnia() + zaplanowanaLapowka() - (loch.getSkarbiec().getZloto() - wydatek));

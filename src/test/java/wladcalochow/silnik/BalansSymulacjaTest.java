@@ -399,12 +399,18 @@ class BalansSymulacjaTest {
      * rezerwa na łapówkę 118; wymiana ministrów 129; łapówka przy „wyrównanym” bez zysku;
      * zwalnianie najsłabszego dla 2× silniejszego kandydata 214. Domyślne ustawienia to najlepszy wariant.
      */
-    static int ZAPAS = 2;
+    static int ZAPAS = 4;
     static boolean LAP_WYROWNANY = false;
     static boolean ROZRZUTNY = false;
-    static boolean WYROWNANY_ODWOD = false;
-    static boolean WYMIANA = false;
+    static boolean WYROWNANY_ODWOD = true;
+    static boolean WYMIANA = true;
     static boolean ZWALNIA = true;
+    /** Pomiary wartości podpowiedzi: gracz nie korzysta z oceny ataku / łapówek / odwodu. */
+    static boolean BEZ_OCENY = false;
+    static boolean BEZ_LAPOWEK = false;
+    static boolean BEZ_ODWODU = false;
+    /** Ulepszenia kupuje zaraz po postawie (kolejność eksperta), a nie na końcu. */
+    static boolean ULEPSZENIA_NAJPIERW = false;
 
     static final Gracz Z_PODPOWIEDZIAMI = new Gracz() {
         @Override
@@ -423,6 +429,10 @@ class BalansSymulacjaTest {
             if (gra.powodOdmowy(r) != null) {
                 return false;
             }
+            if (ZAPAS == 4) {
+                // Unika tylko zakupów, po których zabraknie na zaplanowaną łapówkę.
+                return gra.getLoch().getSkarbiec().getZloto() - gra.koszt(r) >= gra.zaplanowanaLapowka();
+            }
             if (ZAPAS == 3) {
                 // Kupuje wszystko, co nie ma ✖ (żółte „!” przy żołdzie akceptuje).
                 return gra.brakNaKonieczne(gra.koszt(r)) == 0;
@@ -438,19 +448,36 @@ class BalansSymulacjaTest {
             }
         }
 
+        private void kupUlepszenie(Gra gra, Loch loch) {
+            List<Ulepszenie> kolejnosc = new ArrayList<>(List.of(Ulepszenie.KOPALNIA, Ulepszenie.PULAPKI));
+            kolejnosc.sort(Comparator.comparingInt(loch::poziom));
+            kolejnosc.add(Ulepszenie.ZAMEK_SKARBCA);
+            for (Ulepszenie u : kolejnosc) {
+                Rozkaz r = new Rozkaz.ZakupUlepszenia(u);
+                if (starczy(gra, r)) {
+                    wydaj(gra, r);
+                    break;
+                }
+            }
+        }
+
         @Override
         public void poranek(Gra gra, Random bot) {
             Loch loch = gra.getLoch();
             wladcalochow.model.strategia.OcenaAtaku ocena = gra.ocenaAtaku();
             int lapowka = (gra.getDzien().getRaport().lapowkaMin() + gra.getDzien().getRaport().lapowkaMax()) / 2;
-            Postawa postawa = switch (ocena) {
-                case GROZNY -> gra.getLoch().getSkarbiec().getZloto() >= lapowka ? Postawa.PRZEKUPSTWO : Postawa.PELNA_OBRONA;
+            Postawa postawa = BEZ_OCENY ? Postawa.PELNA_OBRONA : switch (ocena) {
+                case GROZNY -> !BEZ_LAPOWEK && gra.getLoch().getSkarbiec().getZloto() >= lapowka
+                        ? Postawa.PRZEKUPSTWO : Postawa.PELNA_OBRONA;
                 case WYROWNANY -> LAP_WYROWNANY && gra.getLoch().getSkarbiec().getZloto() >= lapowka
                         ? Postawa.PRZEKUPSTWO : WYROWNANY_ODWOD ? Postawa.ODWOD : Postawa.PELNA_OBRONA;
-                case SLABSZY -> Postawa.ODWOD;
+                case SLABSZY -> BEZ_ODWODU ? Postawa.PELNA_OBRONA : Postawa.ODWOD;
                 default -> Postawa.PELNA_OBRONA;
             };
             wydaj(gra, new Rozkaz.ZmianaPostawy(postawa));
+            if (ULEPSZENIA_NAJPIERW) {
+                kupUlepszenie(gra, loch);
+            }
             wydaj(gra, new Rozkaz.LimitRekrutacji(100));
             // Stażysta świeci się w panelu na czerwono („psuje: wymień”): bierze najlepszego kandydata, jeśli jest ✔.
             if (loch.getMinisterFinansow().czyStazysta() && gra.getNastepnyMinisterFinansow() == null) {
@@ -505,15 +532,8 @@ class BalansSymulacjaTest {
                 }
             }
             // Ulepszenia na zmianę, tylko z ✔.
-            List<Ulepszenie> kolejnosc = new ArrayList<>(List.of(Ulepszenie.KOPALNIA, Ulepszenie.PULAPKI));
-            kolejnosc.sort(Comparator.comparingInt(loch::poziom));
-            kolejnosc.add(Ulepszenie.ZAMEK_SKARBCA);
-            for (Ulepszenie u : kolejnosc) {
-                Rozkaz r = new Rozkaz.ZakupUlepszenia(u);
-                if (starczy(gra, r)) {
-                    wydaj(gra, r);
-                    break;
-                }
+            if (!ULEPSZENIA_NAJPIERW) {
+                kupUlepszenie(gra, loch);
             }
             for (Potwor p : loch.getListaPotworow()) {
                 Rozkaz r = new Rozkaz.Premia(p);

@@ -8,7 +8,7 @@ package wladcalochow.model.strategia;
 public enum OcenaAtaku {
     SPOKOJ("spokój", "nikt się nie zbliża"),
     SLABSZY("słabszy od lochu", "potwory powinny sobie poradzić"),
-    WYROWNANY("wyrównany", "może pójść w obie strony"),
+    WYROWNANY("wyrównany", "może pójść w obie strony; zasadzka z odwodu łamie wtedy bohaterów"),
     GROZNY("groźny", "atak silniejszy od obrony lochu");
 
     /** Atak słabszy niż ten ułamek obrony: „słabszy od lochu”. */
