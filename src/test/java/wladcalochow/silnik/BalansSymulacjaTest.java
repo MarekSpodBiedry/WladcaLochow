@@ -140,9 +140,19 @@ class BalansSymulacjaTest {
 
             @Override
             public void poranek(Gra gra, Random bot) {
+                boolean zwiad = false;
                 for (Ekspert.Rada rada : Ekspert.rady(gra, zOdwodem)) {
                     if (gra.getDzien().maRozkazy() && gra.powodOdmowy(rada.rozkaz()) == null) {
                         gra.wykonajRozkaz(rada.rozkaz());
+                        zwiad |= rada.rozkaz() instanceof Rozkaz.DokladnyZwiad;
+                    }
+                }
+                // Po dokładnym zwiadzie ekspert decyduje od nowa, już ze znaną siłą i ceną.
+                if (zwiad) {
+                    for (Ekspert.Rada rada : Ekspert.rady(gra, zOdwodem)) {
+                        if (gra.getDzien().maRozkazy() && gra.powodOdmowy(rada.rozkaz()) == null) {
+                            gra.wykonajRozkaz(rada.rozkaz());
+                        }
                     }
                 }
             }
@@ -307,9 +317,10 @@ class BalansSymulacjaTest {
         assertTrue(bierny <= losowy * 1.1, "kto nic nie robi, nie gra lepiej niż losowo: bierny " + bierny
                 + ", losowy " + losowy);
         assertTrue(poczatek20 < 60, "kto zadbał tylko o początek, też szybko przegrywa: mediana " + poczatek20);
-        assertTrue(rozsadny >= 1.6 * bierny, "przeciętna gra wyraźnie dłuższa niż bierna: przeciętny " + rozsadny
+        // 1,5×: od 29.11 gra jest krótsza, a przeciętny gracz płaci łapówkę zawsze, gdy go stać (Marek: próg 1,5).
+        assertTrue(rozsadny >= 1.5 * bierny, "przeciętna gra wyraźnie dłuższa niż bierna: przeciętny " + rozsadny
                 + ", bierny " + bierny);
-        // 3,5×: od 29.11 gra jest krótsza (łapówka +3% na stałe), a bierny i „tylko początek” się nie zmienili.
+        // 3,5×: od 29.11 gra jest krótsza (łapówka +5% na stałe), a bierny i „tylko początek” się nie zmienili.
         assertTrue(ekspert > 3.5 * poczatek20, "długa gra wymaga decyzji przez całą grę: ekspert " + ekspert
                 + ", tylko początek " + poczatek20);
     }

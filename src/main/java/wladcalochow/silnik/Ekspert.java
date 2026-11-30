@@ -11,6 +11,7 @@ import wladcalochow.model.Potwor;
 import wladcalochow.model.RamboMinisterPracy;
 import wladcalochow.model.RozrzutnyMinisterFinansow;
 import wladcalochow.model.strategia.CechaMinistra;
+import wladcalochow.model.strategia.Dodatki;
 import wladcalochow.model.strategia.Postawa;
 import wladcalochow.model.strategia.RaportZwiadu;
 import wladcalochow.model.strategia.Rozkaz;
@@ -27,6 +28,25 @@ public final class Ekspert {
     /** Rada: rozkaz do wydania i krótki powód (do panelu). */
     public record Rada(Rozkaz rozkaz, String powod) {
     }
+
+    // ---- zasady eksperta, wyznaczone pomiarami 29.11.2026 (300–600 gier przy łapówce +3% na stałe; potem +5%) ----
+
+    /**
+     * Płaci łapówkę dopiero przy ataku co najmniej 1,5 raza silniejszym od obrony. Przy 0,8 (dawna zasada) płacił
+     * za często, a każda łapówka podnosi ceny na stałe: średnio 177 dni zamiast 197.
+     */
+    static final double LAPOWKA_PROG = 1.5;
+    /** Odwód, gdy atak jest słabszy niż tyle razy obrona i nie ma łapówki (przy 0,8 odwód prawie nic nie dawał). */
+    static final double ODWOD_PROG = 1.2;
+    /** Dokładny zwiad, gdy szacunek ataku jest w granicach ±30% od progu łapówki (+8 dni). */
+    static final double ZWIAD_MARGINES = 0.3;
+    /** Wyprawa najsilniejszego potwora przy ataku słabszym niż tyle razy obrona i bez porażek na koncie (+16 dni). */
+    static final double WYPRAWA_PROG_ATAKU = 0.8;
+    /** Wyprawa tylko wtedy, gdy po jej opłaceniu zostaje tyle razy jej koszt ponad zapas. */
+    static final double WYPRAWA_ZAPAS = 1.0;
+    /** Inwestycja połowy skarbca w dzień bez łapówki, gdy złota jest 3× więcej niż łapówka i koszty (+6 dni). */
+    static final int INWESTYCJA_PROCENT = 50;
+    static final double INWESTYCJA_PROG = 3.0;
 
     private Ekspert() {
     }
@@ -82,19 +102,32 @@ public final class Ekspert {
         List<Potwor> potwory = new ArrayList<>(loch.getListaPotworow());
         int obrona = DzienGry.wartoscOddzialu(potwory) * 2 / 3;
 
+        // 0. Dokładny zwiad, gdy szacunek ataku jest blisko progu łapówki: dokładna siła rozstrzyga, czy płacić.
+        //    Po zwiadzie ekspert liczy wszystko od nowa (dlatego zwraca samą radę zwiadu).
+        double wzgledem = raport.szacowanaSila() / (double) Math.max(1, obrona);
+        boolean naGranicy = Math.abs(wzgledem - LAPOWKA_PROG) <= LAPOWKA_PROG * ZWIAD_MARGINES;
+        if (raport.maxBohaterow() > 0 && !dzien.czyDokladnyZwiad() && naGranicy
+                && raport.lapowkaMin() <= zloto - pensje) {
+            Rozkaz zwiad = new Rozkaz.DokladnyZwiad();
+            if (gra.koszt(zwiad) <= zloto - pensje - raport.lapowkaMin()
+                    && dodaj(gra, rady, zwiad, "atak blisko progu łapówki")) {
+                return rady;
+            }
+        }
+
         // 1. Postawa: łapówka przy groźnym ataku (gdy stać), odwód przy słabszym, inaczej pełna obrona.
         Postawa postawa = Postawa.PELNA_OBRONA;
         String powodPostawy = "atak nie jest groźny";
         if (raport.maxBohaterow() > 0) {
-            boolean groznie = raport.szacowanaSila() >= obrona * 0.8;
-            // Środek widełek: świadome ryzyko. Płacenie tylko przy górnej granicy skracało grę eksperta (288 dni).
+            boolean groznie = raport.szacowanaSila() >= obrona * LAPOWKA_PROG;
+            // Środek widełek: świadome ryzyko (płacenie tylko przy górnej granicy skracało grę).
             if (groznie && (raport.lapowkaMin() + raport.lapowkaMax()) / 2 <= zloto - pensje) {
                 postawa = Postawa.PRZEKUPSTWO;
                 zloto -= raport.lapowkaMax();
                 powodPostawy = "atak groźny, stać cię na łapówkę";
             } else if (groznie) {
                 powodPostawy = "atak groźny, łapówka za droga";
-            } else if (zOdwodem) {
+            } else if (zOdwodem && raport.szacowanaSila() < obrona * ODWOD_PROG) {
                 postawa = Postawa.ODWOD;
                 powodPostawy = "atak słabszy: zasadzka w odwodzie";
             }
@@ -115,6 +148,31 @@ public final class Ekspert {
                 zloto -= koszt;
                 wydane += koszt;
                 break;
+            }
+        }
+
+        // 2a. Wyprawa: pełny loch bez porażek, słaby atak, nikt nie jest w drodze, a złota zostaje z zapasem.
+        if (loch.naWyprawie().isEmpty() && potwory.size() >= Loch.POJEMNOSC && loch.getPorazkiZRzedu() == 0
+                && (raport.maxBohaterow() == 0 || raport.szacowanaSila() < obrona * WYPRAWA_PROG_ATAKU)) {
+            List<Potwor> uczestnicy = potwory.stream().filter(p -> !p.czyRanny() && p.getPoziom() < Potwor.MAX_POZIOM)
+                    .sorted(Comparator.comparingInt(Potwor::moc).reversed()).limit(Dodatki.WYPRAWA_MAKS).toList();
+            if (!uczestnicy.isEmpty()) {
+                Rozkaz wyprawa = new Rozkaz.Wyprawa(uczestnicy);
+                int koszt = gra.koszt(wyprawa);
+                if (koszt * (1 + WYPRAWA_ZAPAS) <= zloto - rezerwa && dodaj(gra, rady, wyprawa, "spokojnie: najsilniejszy po +★")) {
+                    zloto -= koszt;
+                    wydane += koszt;
+                }
+            }
+        }
+        // 2b. Inwestycja: dzień bez łapówki i bez groźnego ataku, a złota dużo więcej, niż trzeba na łapówkę i koszty.
+        if (postawa != Postawa.PRZEKUPSTWO && raport.szacowanaSila() < obrona * 0.8
+                && zloto > INWESTYCJA_PROG * (raport.lapowkaMax() + rezerwa)) {
+            Rozkaz inwestycja = new Rozkaz.Inwestycja(INWESTYCJA_PROCENT);
+            int koszt = gra.koszt(inwestycja);
+            if (dodaj(gra, rady, inwestycja, "nadmiar złota pracuje")) {
+                zloto -= koszt;
+                wydane += koszt;
             }
         }
 

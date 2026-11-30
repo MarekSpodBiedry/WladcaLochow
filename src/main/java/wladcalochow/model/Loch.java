@@ -176,9 +176,9 @@ public class Loch implements Serializable {
     /**
      * Każda zapłacona łapówka podnosi cenę kolejnych na stałe: wieść, że loch płaci, niesie się po krainie
      * (Marek 29.11.2026). Bez tego najlepsza strategia to płacić co drugi dzień bez końca, a gra trwała
-     * 350+ dni i nudziła. Przy +3% dobry gracz gra zwykle ok. 175 dni, a 350 to wynik wyjątkowy.
+     * 350+ dni i nudziła. Przy +5% ekspert gra zwykle ok. 183 dni, a ponad 350 dochodzi 1% gier.
      */
-    public static final double DROZEJ_NA_STALE = 0.03;
+    public static final double DROZEJ_NA_STALE = 0.05;
 
     private int lapowkiZRzedu;
     /** Wszystkie zapłacone łapówki w grze (pole od 1.13; starsze zapisy: 0). */
@@ -193,7 +193,7 @@ public class Loch implements Serializable {
         return lapowkiZRzedu;
     }
 
-    /** Mnożnik ceny łapówki: +50% za każdą łapówkę z rzędu bez walki i +3% na stałe za każdą w całej grze. */
+    /** Mnożnik ceny łapówki: +50% za każdą łapówkę z rzędu bez walki i +5% na stałe za każdą w całej grze. */
     public double mnoznikLapowki() {
         return (1 + DROZEJ_ZA_KOLEJNA_LAPOWKE * lapowkiZRzedu) * (1 + DROZEJ_NA_STALE * lapowkiRazem);
     }

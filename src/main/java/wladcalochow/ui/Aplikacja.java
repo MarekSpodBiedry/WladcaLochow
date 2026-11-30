@@ -645,7 +645,7 @@ public final class Aplikacja {
                 case Rozkaz.Zwolnienie r -> new String[] {"O", "Zwolnij: " + r.potwor().getImie(), rada.powod()};
                 case Rozkaz.Szpital r -> new String[] {"O", "Szpital: " + r.potwor().getImie(), rada.powod()};
                 case Rozkaz.Premia r -> new String[] {"O", "Premia: " + r.potwor().getImie(), rada.powod()};
-                case Rozkaz.Wyprawa r -> new String[] {"O", "Wyprawa: " + r.potwory().size() + " potwory", rada.powod()};
+                case Rozkaz.Wyprawa r -> new String[] {"O", "Wyprawa: " + r.potwory().get(0).getImie(), rada.powod()};
                 case Rozkaz.Inwestycja r -> new String[] {"B", "Inwestycja " + r.procent() + "%", rada.powod()};
                 case Rozkaz.DokladnyZwiad r -> new String[] {"P", "Dokładny zwiad", rada.powod()};
             });

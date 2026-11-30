@@ -1,9 +1,9 @@
 package wladcalochow.model.strategia;
 
 /**
- * Parametry sposobów na nadmiar złota: wyprawa, inwestycja i dokładny zwiad. Wartości wybrał Marek 29.11.2026
- * po pomiarach symulacją: w krótszej grze (łapówka +3% na stałe) każdy z nich średnio wychodzi na zero,
- * czyli jest prawdziwym wyborem, a nie darmowym bonusem ani pułapką.
+ * Parametry sposobów na nadmiar złota: wyprawa, inwestycja i dokładny zwiad. Wartości wybrał Marek 29.11.2026.
+ * Użyte na ślepo średnio wychodzą na zero, a użyte mądrze dają trochę dni więcej (ekspert: zwiad +8,
+ * wyprawa +16, inwestycja +6 na 600 grach). To prawdziwe wybory, a nie darmowe bonusy ani pułapki.
  */
 public final class Dodatki {
 
