@@ -34,6 +34,7 @@ import wladcalochow.model.strategia.Ulepszenie;
 import wladcalochow.model.strategia.WadaMinistra;
 import wladcalochow.silnik.Ekspert;
 import wladcalochow.silnik.Gra;
+import wladcalochow.silnik.Statystyki;
 import wladcalochow.silnik.ZapisGry;
 
 /**
@@ -1598,18 +1599,88 @@ public final class Aplikacja {
         }
         wstep.add(Dialog.Linia.z(Wiersze.slaby("Ziarno rozgrywki "), Wiersze.k(String.valueOf(gra.getZiarno()),
                 Paleta.TEKST)));
+        // Przyciski na górze, żeby statystyki ich nie wypchnęły poza ekran (okno się przewija, przyciski mają być widać).
         List<Dialog.Opcja> opcje = new ArrayList<>();
+        opcje.add(new Dialog.Opcja("Obejrzyj loch", "", true, this::zamknijDialog));
+        opcje.add(new Dialog.Opcja("Nowa gra", "", true, this::nowaGra));
+        opcje.add(new Dialog.Opcja("Menu główne", "", true, this::wyjdzDoMenu));
+        opcje.add(Wiersze.odstep());
+        opcje.addAll(wierszeStatystyk(gra.getStatystyki()));
         // Ostatni dzień w ramkach: kto poległ, kto odszedł.
         List<Dialog.Ramka> ramki = gra.getDzien() == null ? List.of() : ramkiZalogi(gra.getDzien().getBilans());
         if (!ramki.isEmpty()) {
             opcje.add(Wiersze.sekcja("Ostatni dzień", null));
             opcje.add(Dialog.Opcja.ramki(ramki));
-            opcje.add(Wiersze.odstep());
         }
-        opcje.add(new Dialog.Opcja("Obejrzyj loch", "", true, this::zamknijDialog));
-        opcje.add(new Dialog.Opcja("Nowa gra", "", true, this::nowaGra));
-        opcje.add(new Dialog.Opcja("Menu główne", "", true, this::wyjdzDoMenu));
         dialog = Dialog.zLiniami("Loch upadł", wstep, opcje, this::zamknijDialog);
+    }
+
+    /** Sekcja „Statystyki panowania” okna końca gry: liczby z całej rozgrywki, w tych samych wierszach co bilans dnia. */
+    private static List<Dialog.Opcja> wierszeStatystyk(Statystyki s) {
+        List<Dialog.Opcja> opcje = new ArrayList<>();
+        opcje.add(Wiersze.sekcja("Statystyki panowania", null));
+        opcje.add(wierszBilansu("Obrony wygrane", Wiersze.komorka(Wiersze.g(String.valueOf(s.getObronyWygrane()),
+                Paleta.ZIELEN)), ""));
+        opcje.add(wierszBilansu("Obrony przegrane", Wiersze.komorka(Wiersze.g(String.valueOf(s.getObronyPrzegrane()),
+                Paleta.CZERWIEN)), ""));
+        opcje.add(wierszBilansu("Łapówki", Wiersze.komorka(Wiersze.g(String.valueOf(s.getLapowki()), Paleta.ZLOTO)),
+                s.getZlotoLapowek() + " złota"));
+        opcje.add(wierszBilansu("Spokojne dni", Wiersze.komorka(String.valueOf(s.getSpokojneDni()), Paleta.TEKST), ""));
+        opcje.add(wierszBilansu("Najdłuższa seria wygranych",
+                Wiersze.komorka(String.valueOf(s.getNajdluzszaSeriaWygranych()), Paleta.TEKST), ""));
+        opcje.add(wierszBilansu("Zarobione złoto", Wiersze.komorka(Wiersze.g(zeZnakiem(s.getZarobioneZloto()),
+                Paleta.ZIELEN)), ""));
+        opcje.add(wierszBilansu("Wydane złoto", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getWydaneZloto()),
+                Paleta.CZERWIEN)), ""));
+        opcje.add(wierszBilansu("Najwięcej złota naraz", Wiersze.komorka(Wiersze.g(String.valueOf(s.getNajwiecejZlota()),
+                Paleta.ZLOTO)), ""));
+        opcje.add(wierszBilansu("Stracone złoto", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getStraconeZloto()),
+                Paleta.CZERWIEN)), "kradzieże i plądrowanie"));
+        opcje.add(wierszBilansu("Potwory", Wiersze.komorka(s.getPotworyZatrudnione() + " / " + s.getPotworyPolegle()
+                + " / " + s.getPotworyOdeszle(), Paleta.TEKST), "zatrudnione / poległe / odeszłe"));
+        opcje.add(Wiersze.odstep());
+
+        opcje.add(Wiersze.sekcja("Statystyki szczegółowe", null));
+        opcje.add(wierszBilansu("Złoto z kopalni", Wiersze.komorka(Wiersze.g(zeZnakiem(s.getKopalnia()), Paleta.ZIELEN)),
+                ""));
+        opcje.add(wierszBilansu("Łupy z bohaterów", Wiersze.komorka(Wiersze.g(zeZnakiem(s.getLupy()), Paleta.ZIELEN)),
+                ""));
+        opcje.add(wierszBilansu("Żołd wypłacony", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getZold()), Paleta.CZERWIEN)),
+                ""));
+        opcje.add(wierszBilansu("Pensje ministrów", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getPensje()),
+                Paleta.CZERWIEN)), ""));
+        opcje.add(wierszBilansu("Rekrutacja", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getRekrutacja()), Paleta.CZERWIEN)),
+                ""));
+        opcje.add(wierszBilansu("Rozkazy", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getRozkazy()), Paleta.CZERWIEN)), ""));
+        opcje.add(wierszBilansu("Awanse potworów", Wiersze.komorka(String.valueOf(s.getAwanse()), Paleta.TEKST), ""));
+        opcje.add(wierszBilansu("Odeszli ministrowie", Wiersze.komorka(String.valueOf(s.getMinistrowieOdeszli()),
+                Paleta.TEKST), ""));
+        opcje.add(wierszBilansu("Najlepszy dzień", Wiersze.komorka(Wiersze.g(zeZnakiem(s.getNajlepszyDzien()),
+                s.getNajlepszyDzien() >= 0 ? Paleta.ZIELEN : Paleta.CZERWIEN)), "zmiana złota w skarbcu"));
+        opcje.add(wierszBilansu("Najgorszy dzień", Wiersze.komorka(Wiersze.g(zeZnakiem(s.getNajgorszyDzien()),
+                s.getNajgorszyDzien() >= 0 ? Paleta.ZIELEN : Paleta.CZERWIEN)), "zmiana złota w skarbcu"));
+        opcje.add(Wiersze.odstep());
+
+        opcje.add(Wiersze.sekcja("Wydane rozkazy", null));
+        opcje.add(wierszLiczby("Rozkazy razem", s.getRozkazyRazem(), ""));
+        opcje.add(wierszLiczby("Zmiany postawy", s.getZmianyPostawy(), ""));
+        opcje.add(wierszLiczby("Premie", s.getPremie(), ""));
+        opcje.add(wierszLiczby("Potwory zwolnione", s.getZwolnienia(), "w tym ranni: " + s.getZwolnieniRanni()));
+        opcje.add(wierszLiczby("Potwory leczone w szpitalu", s.getLeczenia(), ""));
+        opcje.add(wierszLiczby("Wyprawy", s.getWyprawy(), "potworów wysłanych: " + s.getPotworyNaWyprawach()));
+        opcje.add(wierszLiczby("Inwestycje", s.getInwestycje(), ""));
+        opcje.add(wierszLiczby("Dokładny zwiad", s.getZwiady(), ""));
+        opcje.add(wierszLiczby("Ulepszenia lochu", s.getUlepszenia(), ""));
+        opcje.add(wierszLiczby("Zmiany limitu rekrutacji", s.getZmianyLimituRekrutacji(), ""));
+        opcje.add(wierszLiczby("Zmiany ministra finansów", s.getZmianyMinistraFinansow(), ""));
+        opcje.add(wierszLiczby("Zmiany ministra pracy", s.getZmianyMinistraPracy(), ""));
+        opcje.add(Wiersze.odstep());
+        return opcje;
+    }
+
+    /** Wiersz z samą liczbą w zwykłym kolorze. */
+    private static Dialog.Opcja wierszLiczby(String etykieta, int liczba, String szczegoly) {
+        return wierszBilansu(etykieta, Wiersze.komorka(String.valueOf(liczba), Paleta.TEKST), szczegoly);
     }
 
     /** Wiersz podsumowania: szara etykieta, wartość i szczegóły. */
