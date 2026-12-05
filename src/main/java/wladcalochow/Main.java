@@ -83,7 +83,7 @@ public final class Main {
             return;
         }
 
-        if (wOknie) {
+        if (prosicORozmiar(wOknie, System.getenv("WT_SESSION"))) {
             // Prośba do terminala o powiększenie okna; terminale, które jej nie znają, po prostu ją pomijają.
             System.out.print("\u001b[8;" + Uruchamiacz.WIERSZE + ";" + Uruchamiacz.KOLUMNY + "t");
             System.out.flush();
@@ -117,6 +117,14 @@ public final class Main {
     }
 
     /** Czy gra ma do dyspozycji prawdziwy terminal (a nie została uruchomiona np. dwuklikiem). */
+    /**
+     * Czy prosić terminal o rozmiar okna. Nie w Windows Terminal: otwieramy go zmaksymalizowanego (wt -M),
+     * a prośba o rozmiar zmniejsza okno do rogu ekranu, choć Windows dalej uważa je za zmaksymalizowane.
+     */
+    static boolean prosicORozmiar(boolean wOknie, String wtSession) {
+        return wOknie && (wtSession == null || wtSession.isBlank());
+    }
+
     private static boolean jestTerminal() {
         Console konsola = System.console();
         if (konsola == null) {

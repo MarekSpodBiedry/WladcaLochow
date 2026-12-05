@@ -25,6 +25,15 @@ class UruchamiaczTest {
     }
 
     @Test
+    void wWindowsTerminalGraNieProsiORozmiarBoPsujeMaksymalizacje() {
+        // ESC[8;38;124t w zmaksymalizowanym Windows Terminal zmniejsza okno do rogu ekranu (sprawdzone 5.12.2026, WT 1.24).
+        assertEquals(false, Main.prosicORozmiar(true, "0a1b2c3d-1234-5678-9abc-def012345678"));
+        assertEquals(true, Main.prosicORozmiar(true, null), "inne terminale dalej dostają prośbę");
+        assertEquals(true, Main.prosicORozmiar(true, ""));
+        assertEquals(false, Main.prosicORozmiar(false, null), "poza własnym oknem gra nie zmienia rozmiaru terminala");
+    }
+
+    @Test
     void naWindowsNajpierwWindowsTerminalPotemZwyklaKonsola() {
         Path katalog = Path.of("C:\\Users\\Michał\\AppData\\Local\\WladcaLochow");
         List<List<String>> polecenia = Uruchamiacz.polecenia(SystemOperacyjny.WINDOWS, GRA, katalog, program -> true);
