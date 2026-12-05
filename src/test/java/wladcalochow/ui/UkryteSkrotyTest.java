@@ -41,6 +41,55 @@ class UkryteSkrotyTest {
         assertTrue(a.klatka().tekst().contains("Co zrobiłby ekspert"), "E dalej włącza rady");
     }
 
+    private static Aplikacja poranek(Path katalog) {
+        Aplikacja a = new Aplikacja(new KonsolaBezEkranu(124, 36), katalog, 7L, katalog.resolve("claude"));
+        Gra gra = Gra.nowa(7);
+        gra.rozpocznij(gra.getStartowiFinansow().get(0), gra.getStartowiPracy().get(0));
+        a.pokazGre(gra, 0);
+        a.rysuj();
+        return a;
+    }
+
+    @Test
+    void zwyklaGraNieJestOszukana(@TempDir Path katalog) {
+        Aplikacja a = poranek(katalog);
+        znak(a, 'm');
+        assertFalse(a.gra().czyOszukana());
+    }
+
+    @Test
+    void nacisniecieEOznaczaGreJakoOszukanaNawetPoWylaczeniu(@TempDir Path katalog) {
+        Aplikacja a = poranek(katalog);
+        znak(a, 'e');
+        znak(a, 'e');
+        assertTrue(a.gra().czyOszukana());
+    }
+
+    @Test
+    void nacisniecieCWGrzeOznaczaGreJakoOszukana(@TempDir Path katalog) {
+        Aplikacja a = poranek(katalog);
+        znak(a, 'c');
+        znak(a, 'c');
+        assertTrue(a.gra().czyOszukana());
+    }
+
+    @Test
+    void oszukanaGraZostajeOszukanaPoZapisieIWczytaniu(@TempDir Path katalog) throws Exception {
+        Gra gra = Gra.nowa(7);
+        gra.rozpocznij(gra.getStartowiFinansow().get(0), gra.getStartowiPracy().get(0));
+        gra.oznaczOszukana();
+        Path plik = wladcalochow.silnik.ZapisGry.plikSlotu(katalog, 1);
+        wladcalochow.silnik.ZapisGry.zapisz(gra, plik);
+        Gra wczytana = wladcalochow.silnik.ZapisGry.sloty(katalog).get(0).gra().orElseThrow();
+        assertTrue(wczytana.czyOszukana());
+
+        // Lista slotów to pokazuje.
+        Aplikacja a = new Aplikacja(new KonsolaBezEkranu(124, 36), katalog, 7L, katalog.resolve("claude"));
+        a.rysuj();
+        znak(a, 'w');
+        assertTrue(a.klatka().tekst().contains("oszukana"), a.klatka().tekst());
+    }
+
     @Test
     void pomocNieWspominaOKlawiszuE() {
         for (Doradca.Strona strona : Doradca.STRONY) {

@@ -56,6 +56,12 @@ public class Gra implements Serializable {
     /** Liczby z całej rozgrywki na ekran końca gry. Starsze zapisy nie mają tego pola (null). */
     private Statystyki statystyki = new Statystyki();
 
+    /**
+     * Rozgrywka z pomocą: gracz choć raz nacisnął klawisz ukrytych podpowiedzi albo grał za niego Claude.
+     * Raz oznaczona zostaje taka do końca. Starsze zapisy nie mają tego pola (false).
+     */
+    private boolean oszukana;
+
     private int numerDnia;
     private DzienGry dzien;
     private MinisterFinansow nastepnyMinisterFinansow;
@@ -397,6 +403,15 @@ public class Gra implements Serializable {
         getStatystyki().dolicz(dzien.getBilans());
         loguj(zdarzenia);
         return zdarzenia;
+    }
+
+    /** Oznacza rozgrywkę jako oszukaną. Nie da się tego cofnąć. */
+    public void oznaczOszukana() {
+        oszukana = true;
+    }
+
+    public boolean czyOszukana() {
+        return oszukana;
     }
 
     /** Statystyki panowania. Dla zapisu sprzed tej funkcji zaczynają się od zera. */

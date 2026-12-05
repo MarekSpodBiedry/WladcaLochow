@@ -662,6 +662,10 @@ public final class Aplikacja {
 
     private void przelaczRadyEksperta() {
         radyEksperta = !radyEksperta;
+        // Samo naciśnięcie E w grze (także wyłączenie) oznacza rozgrywkę jako oszukaną.
+        if (gra != null) {
+            gra.oznaczOszukana();
+        }
     }
 
     /** Objaśnienie symboli wpisane w dolną krawędź ramki. */
@@ -1057,9 +1061,10 @@ public final class Aplikacja {
             return Wiersze.wiersz(numer, Wiersze.komorka("nie do odczytania", Paleta.CZERWIEN), pusta, pusta, pusta, data);
         }
         Gra g = s.gra().get();
-        List<Dialog.Kawalek> stan = g.czyKoniecGry() ? Wiersze.komorka("przegrana", Paleta.CZERWIEN)
-                : g.getDzien() == null ? Wiersze.komorka("przed startem", Paleta.TEKST_SLABY)
-                : Wiersze.komorka("w toku", Paleta.ZIELEN);
+        String oszukana = g.czyOszukana() ? ", oszukana" : "";
+        List<Dialog.Kawalek> stan = g.czyKoniecGry() ? Wiersze.komorka("przegrana" + oszukana, Paleta.CZERWIEN)
+                : g.getDzien() == null ? Wiersze.komorka("przed startem" + oszukana, Paleta.TEKST_SLABY)
+                : Wiersze.komorka("w toku" + oszukana, Paleta.ZIELEN);
         return Wiersze.wiersz(numer, stan, Wiersze.komorka(String.valueOf(g.getNumerDnia()), Paleta.TEKST),
                 Wiersze.komorka(String.valueOf(g.getLoch().getSkarbiec().getZloto()), Paleta.ZLOTO),
                 Wiersze.komorka(String.valueOf(g.getLoch().getListaPotworow().size()), Paleta.TEKST), data);
@@ -1250,6 +1255,11 @@ public final class Aplikacja {
     /** Włącza albo wyłącza Claude'a. W trakcie poranka od razu prosi go o decyzje albo przestaje czekać. */
     private void przelaczClaude() {
         claudeGra = !claudeGra;
+        // Naciśnięcie C w trakcie gry oznacza ją jako oszukaną; gra rozpoczęta z Claude'em oznacza się,
+        // gdy Claude podejmie pierwszą decyzję.
+        if (gra != null && tryb != Tryb.MENU) {
+            gra.oznaczOszukana();
+        }
         if (!claudeGra) {
             czekamNa = null;
             komunikat = null;
@@ -1366,6 +1376,7 @@ public final class Aplikacja {
                     czekamNa = null;
                     dialog = null;
                     gra.rozpocznij(start.get().finansow(), start.get().pracy());
+                    gra.oznaczOszukana();
                     gra.zanotuj("Claude wybiera ministrów: " + start.get().finansow() + " i " + start.get().pracy()
                             + ". " + jednaLinia(start.get().powod()));
                     most.zapiszHistorie("Start: " + start.get().finansow() + ", " + start.get().pracy());
@@ -1389,6 +1400,7 @@ public final class Aplikacja {
 
     /** Wykonuje rozkazy Claude'a po kolei i pokazuje graczowi, co zrobił i dlaczego. */
     private void wykonajDecyzje(MostClaude.Decyzja decyzja) {
+        gra.oznaczOszukana();
         // Numery potworów i ministrów odnoszą się do porannej listy, więc najpierw zamieniamy wszystkie na rozkazy.
         List<Object> rozkazy = new ArrayList<>();
         for (String polecenie : decyzja.rozkazy()) {
@@ -1591,6 +1603,10 @@ public final class Aplikacja {
         List<Dialog.Linia> wstep = new ArrayList<>();
         wstep.add(Dialog.Linia.z(Wiersze.slaby("Twoje panowanie trwało "),
                 Wiersze.g(gra.getNumerDnia() + " dni", Paleta.ZLOTO), Wiersze.slaby(".")));
+        if (gra.czyOszukana()) {
+            wstep.add(Dialog.Linia.z(Wiersze.g("Rozgrywka oszukana", Paleta.CZERWIEN),
+                    Wiersze.slaby(": korzystała z pomocy, więc wynik się nie liczy.")));
+        }
         wstep.add(Dialog.Linia.pusta());
         if (slot > 0) {
             wstep.add(Dialog.Linia.z(Wiersze.slaby("Zapis zostaje w slocie "), Wiersze.k(String.valueOf(slot), Paleta.TEKST),
