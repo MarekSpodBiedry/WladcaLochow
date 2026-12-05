@@ -15,7 +15,8 @@ final class Skroty {
                     "Enter i spacja: główny (zielony) przycisk, a w oknie wybrana opcja.",
                     "↑ ↓ PgUp PgDn: poza oknem przewijają dziennik (PgUp i PgDn o 5 wpisów), w oknie "
                             + "przesuwają wybór.",
-                    "1–9: w oknie wybierają opcję o tym numerze. Esc zamyka okno.",
+                    "1–9: w oknie wybierają opcję o tym numerze. ← →: strony w oknach ze stronami. "
+                            + "Esc zamyka okno.",
                     "Mysz: kliknięcie w przycisk albo opcję, najechanie zaznacza opcję, kółko przewija dziennik "
                             + "albo wybór w oknie.",
                     "?: to okno. Q: wyjście z gry, gdy terminal jest za mały.")),
@@ -51,7 +52,8 @@ final class Skroty {
             new Strona("Skróty klawiszowe: pozostałe okna, ciąg dalszy", List.of(
                     "Nowa gra: 1 Z samouczkiem · 2 Bez samouczka.",
                     "Wybór ministrów na start: 1–2 kandydaci w samouczku, 1–3 bez samouczka.",
-                    "O grze, Pomoc i Skróty: 1 Dalej (na ostatniej stronie Nowa gra albo Zamknij) · 2 Wstecz.",
+                    "O grze, Pomoc i Skróty: ← Wstecz · → Dalej (też Enter) · na ostatniej stronie 1 Nowa gra "
+                            + "albo 1 Zamknij.",
                     "Rada doradcy: 1 Rozumiem. W Pomocy rano w samouczku: 1 Rozumiem · 2 Zasady gry.",
                     "Nowa wersja: 1 Zamknij.")));
 

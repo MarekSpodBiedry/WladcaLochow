@@ -237,6 +237,19 @@ final class Dialog {
         return this;
     }
 
+    /**
+     * Okno ze stronami: ← cofa, → przechodzi dalej (null: nie ma dokąd). Strony nie mają numerów opcji,
+     * żeby cyfry nikogo nie myliły. Enter na stronie bez opcji też idzie dalej. Zwraca to samo okno.
+     */
+    Dialog strony(Runnable wstecz, Runnable dalej) {
+        this.wstecz = wstecz;
+        this.dalej = dalej;
+        return this;
+    }
+
+    private Runnable wstecz;
+    private Runnable dalej;
+
     /** Oznacza okno jako zatwierdzane samoczynnie w trybie, w którym gra toczy się sama. Zwraca to samo okno. */
     Dialog samoZatwierdzane() {
         samoZatwierdzane = true;
@@ -516,7 +529,7 @@ final class Dialog {
                 zajete += uklad.wysokoscOpcji(i);
                 ile++;
             }
-            widoczne = Math.max(1, ile);
+            widoczne = opcje.isEmpty() ? 0 : Math.max(1, ile);
             if (wybrana < pierwsza + widoczne || pierwsza >= wybrana) {
                 break;
             }
@@ -583,6 +596,20 @@ final class Dialog {
             }
         }
         e.pisz(x + 2, y + h - 2, podpowiedz(w - 4), Paleta.TEKST_SLABY);
+        if (wstecz != null || dalej != null) {
+            // Strzałki stron w dolnej krawędzi ramki, także do kliknięcia.
+            String lewa = " ← Wstecz ";
+            String prawa = " Dalej → ";
+            if (wstecz != null) {
+                e.pisz(x + 2, y + h - 1, lewa, Paleta.TEKST_CIEMNY, Paleta.ZLOTO, true);
+                strefy.dodaj(x + 2, y + h - 1, Ekran.szerokosc(lewa), 1, wstecz);
+            }
+            if (dalej != null) {
+                int px = x + w - Ekran.szerokosc(prawa) - 2;
+                e.pisz(px, y + h - 1, prawa, Paleta.TEKST_CIEMNY, Paleta.ZLOTO, true);
+                strefy.dodaj(px, y + h - 1, Ekran.szerokosc(prawa), 1, dalej);
+            }
+        }
         if (anuluj != null) {
             String zamknij = " Esc ✕ ";
             int zx = x + w - Ekran.szerokosc(zamknij) - 2;
@@ -601,7 +628,14 @@ final class Dialog {
     /** Najdłuższa podpowiedź, która mieści się w oknie. */
     private String podpowiedz(int szerokosc) {
         boolean przewijanie = widoczne < opcje.size();
-        String[] warianty = anuluj == null
+        boolean saOpcje = opcje.stream().anyMatch(Opcja::wybieralna);
+        String[] warianty = (wstecz != null || dalej != null) && !saOpcje
+                ? new String[] {"← → strony · Enter dalej · Esc zamyka · można kliknąć", "← → strony · Esc zamyka",
+                    "← → · Esc"}
+                : wstecz != null || dalej != null
+                ? new String[] {"← → strony · ↑↓ wybór · Enter zatwierdza · Esc zamyka",
+                    "← → strony · Enter · Esc", "← → · Enter · Esc"}
+                : anuluj == null
                 ? new String[] {"↑↓ wybór · Enter zatwierdza · można kliknąć", "↑↓ · Enter"}
                 : przewijanie
                 ? new String[] {"↑↓ wybór i przewijanie · Enter zatwierdza · Esc zamyka · można kliknąć",
@@ -653,7 +687,23 @@ final class Dialog {
                             wybrana = nastepna(wybrana, 1);
                         }
                     }
-                    case ENTER -> wybierz(wybrana);
+                    case ENTER -> {
+                        if (opcje.stream().noneMatch(Opcja::wybieralna) && dalej != null) {
+                            dalej.run();
+                        } else {
+                            wybierz(wybrana);
+                        }
+                    }
+                    case LEWO -> {
+                        if (wstecz != null) {
+                            wstecz.run();
+                        }
+                    }
+                    case PRAWO -> {
+                        if (dalej != null) {
+                            dalej.run();
+                        }
+                    }
                     case ESC -> {
                         if (anuluj != null) {
                             anuluj.run();

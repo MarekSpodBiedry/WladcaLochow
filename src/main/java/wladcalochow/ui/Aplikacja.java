@@ -1133,17 +1133,24 @@ public final class Aplikacja {
                         Runnable anuluj) {
         Doradca.Strona strona = strony.get(numer);
         boolean ostatnia = numer == strony.size() - 1;
-        List<Dialog.Opcja> opcje = new ArrayList<>();
-        opcje.add(ostatnia
-                ? new Dialog.Opcja(etykietaKonca, "To już ostatnia strona.", true, poZakonczeniu)
-                : new Dialog.Opcja("Dalej", "Następna strona: " + strony.get(numer + 1).tytul() + ".", true,
-                        () -> strona(strony, numer + 1, etykietaKonca, poZakonczeniu, anuluj)));
-        if (numer > 0) {
-            opcje.add(new Dialog.Opcja("Wstecz", "Poprzednia strona.", true,
-                    () -> strona(strony, numer - 1, etykietaKonca, poZakonczeniu, anuluj)));
-        }
+        // Strony przewija się strzałkami ← →; numer ma tylko przycisk na ostatniej stronie.
+        List<Dialog.Opcja> opcje = ostatnia
+                ? List.of(new Dialog.Opcja(etykietaKonca, "To już ostatnia strona.", true, poZakonczeniu))
+                : List.of();
+        Runnable wstecz = numer > 0 ? () -> strona(strony, numer - 1, etykietaKonca, poZakonczeniu, anuluj) : null;
+        Runnable dalej = ostatnia ? null : () -> strona(strony, numer + 1, etykietaKonca, poZakonczeniu, anuluj);
         dialog = Dialog.zLiniami(strona.tytul() + " · " + (numer + 1) + "/" + strony.size(),
-                akapity(strona.akapity()), opcje, anuluj);
+                akapity(strona.akapity()), opcje, anuluj).strony(wstecz, dalej);
+        dialogStron = dialog;
+        otwarteStrony = strony;
+    }
+
+    /** Ostatnie okno ze stronami i jego strony: po nich rozpoznajemy, że gracz jest w Pomocy. */
+    private Dialog dialogStron;
+    private List<Doradca.Strona> otwarteStrony;
+
+    private boolean wPomocy() {
+        return dialog != null && dialog == dialogStron && otwarteStrony == Doradca.STRONY;
     }
 
     /**

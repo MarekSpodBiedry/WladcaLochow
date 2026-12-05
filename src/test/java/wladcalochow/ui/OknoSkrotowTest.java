@@ -329,25 +329,33 @@ class OknoSkrotowTest {
     @Test
     void cyfryStronIRadZgadzajaSieZEkranem(@TempDir Path katalog) throws Exception {
         String strony = akapit("O grze, Pomoc i Skróty:");
-        assertTrue(strony.contains("1 Dalej") && strony.contains("2 Wstecz") && strony.contains("Nowa gra")
-                && strony.contains("Zamknij"), strony);
+        assertTrue(strony.contains("← Wstecz") && strony.contains("→ Dalej") && strony.contains("1 Nowa gra")
+                && strony.contains("1 Zamknij"), strony);
+        // Strony nie mają numerów: Dalej i Wstecz są tylko strzałkami.
         Aplikacja a = nowa(katalog.resolve("o-grze"), 124, 36);
         znak(a, 'o');
-        assertEquals(1, numerNaEkranie(a, "Dalej"));
+        assertTrue(a.klatka().tekst().contains("O grze") || a.czyDialog());
+        String pierwsza = a.klatka().tekst();
+        assertTrue(pierwsza.contains("Dalej →") && !pierwsza.contains("← Wstecz"), pierwsza);
+        znak(a, '1');
+        assertEquals(pierwsza, a.klatka().tekst(), "1 na stronie bez przycisku nic nie robi");
+        klawisz(a, Wejscie.Rodzaj.PRAWO);
+        String druga = a.klatka().tekst();
+        assertTrue(druga.contains("← Wstecz") && druga.contains("Dalej →"), druga);
+        klawisz(a, Wejscie.Rodzaj.LEWO);
+        assertEquals(pierwsza, a.klatka().tekst(), "← wraca na poprzednią stronę");
         klawisz(a, Wejscie.Rodzaj.ENTER);
-        assertEquals(1, numerNaEkranie(a, "Dalej"));
-        assertEquals(2, numerNaEkranie(a, "Wstecz"));
         klawisz(a, Wejscie.Rodzaj.ENTER);
         assertEquals(1, numerNaEkranie(a, "Nowa gra"), "na ostatniej stronie O grze");
-        assertEquals(2, numerNaEkranie(a, "Wstecz"));
+        assertFalse(a.klatka().tekst().contains("Dalej →"));
 
         a = nowa(katalog.resolve("pomoc"), 124, 36);
         znak(a, '?');
         for (int i = 1; i < Skroty.STRONY.size(); i++) {
-            klawisz(a, Wejscie.Rodzaj.ENTER);
+            klawisz(a, Wejscie.Rodzaj.PRAWO);
         }
         assertEquals(1, numerNaEkranie(a, "Zamknij"), "na ostatniej stronie Skrótów");
-        assertEquals(2, numerNaEkranie(a, "Wstecz"));
+        assertTrue(a.klatka().tekst().contains("← Wstecz"));
 
         // Samouczek rano: rada doradcy, a w Pomocy dodatkowo „Zasady gry”.
         Gra samouczek = Gra.nowaZSamouczkiem(5);
