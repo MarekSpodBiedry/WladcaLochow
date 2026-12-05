@@ -1,0 +1,52 @@
+package wladcalochow.ui;
+
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import wladcalochow.silnik.Gra;
+
+/** Claude (C) i rady eksperta (E) są ukryte: gra o nich nie mówi, ale oba klawisze działają. */
+class UkryteSkrotyTest {
+
+    private static void znak(Aplikacja a, char znak) {
+        a.obsluz(new Wejscie.Znak(znak));
+        a.rysuj();
+    }
+
+    @Test
+    void menuNiePokazujeClaudeaAleCGoWlaczaIWtedyWidac(@TempDir Path katalog) {
+        Aplikacja a = new Aplikacja(new KonsolaBezEkranu(124, 36), katalog, 7L, katalog.resolve("claude"));
+        a.rysuj();
+        assertFalse(a.klatka().tekst().contains("Claude"), a.klatka().tekst());
+        znak(a, 'c');
+        assertTrue(a.klatka().tekst().contains("Claude: wł."), "po C widać, że Claude jest włączony");
+        znak(a, 'c');
+        assertFalse(a.klatka().tekst().contains("Claude"), "po drugim C przycisk znika");
+    }
+
+    @Test
+    void ranoNieMaPodpowiedziOEAleEDziala(@TempDir Path katalog) {
+        Aplikacja a = new Aplikacja(new KonsolaBezEkranu(170, 48), katalog, 7L, katalog.resolve("claude"));
+        Gra gra = Gra.nowa(7);
+        gra.rozpocznij(gra.getStartowiFinansow().get(0), gra.getStartowiPracy().get(0));
+        a.pokazGre(gra, 0);
+        a.rysuj();
+        String ekran = a.klatka().tekst();
+        assertFalse(ekran.contains("E: rady"), ekran);
+        assertFalse(ekran.toLowerCase().contains("ekspert"), ekran);
+        znak(a, 'e');
+        assertTrue(a.klatka().tekst().contains("Co zrobiłby ekspert"), "E dalej włącza rady");
+    }
+
+    @Test
+    void pomocNieWspominaOKlawiszuE() {
+        for (Doradca.Strona strona : Doradca.STRONY) {
+            for (String akapit : strona.akapity()) {
+                assertFalse(akapit.contains("Klawisz E") || akapit.toLowerCase().contains("ekspert"), akapit);
+            }
+        }
+    }
+}

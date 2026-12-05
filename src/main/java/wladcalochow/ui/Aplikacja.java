@@ -401,7 +401,10 @@ public final class Aplikacja {
             guziki.add(new Guzik('a', "Aktualizuj", false, true, this::aktualizuj, true));
         }
         guziki.add(new Guzik('w', "Wczytaj", false, jestZapis, this::dialogWczytaj));
-        guziki.add(new Guzik('c', claudeGra ? "Claude: wł." : "Claude: wył.", false, true, this::przelaczClaude));
+        // Claude jest ukryty: przycisk widać tylko, gdy gracz włączył go klawiszem C (żeby wiedział, jak wyłączyć).
+        if (claudeGra) {
+            guziki.add(new Guzik('c', "Claude: wł.", false, true, this::przelaczClaude));
+        }
         guziki.add(new Guzik('o', "O grze", false, true, this::dialogOGrze));
         guziki.add(new Guzik('h', "Pomoc", false, true, this::dialogPomoc));
         guziki.add(new Guzik('q', "Wyjście", false, true, this::wyjdzZGry));
@@ -410,6 +413,7 @@ public final class Aplikacja {
             e.pisz(2, e.wys - 4, komunikat, Paleta.CZERWIEN);
         }
         pasek(e, guziki);
+        skroty.put('c', this::przelaczClaude);
     }
 
     // ---- pulpit ----
@@ -833,12 +837,7 @@ public final class Aplikacja {
     private void dziennik(Ekran e, int x, int y, int w, int h) {
         e.ramka(x, y, w, h, Paleta.RAMKA, Paleta.PANEL, "Dziennik", Paleta.POMARANCZ);
         String coTeraz = coTeraz();
-        // Klawisz E (rady eksperta) podpowiadamy tylko rano i tylko wtedy, gdy podpowiedź się zmieści.
-        String zEkspertem = coTeraz + " · E: rady eksperta";
-        if (tryb == Tryb.PORANEK && !radyEksperta && czekamNa == null && !claudeGra
-                && Ekran.szerokosc(zEkspertem) <= w - 17) {
-            coTeraz = zEkspertem;
-        }
+        // Klawisz E (rady eksperta) jest ukryty: działa, ale gra o nim nie podpowiada.
         String podpowiedz = " " + Ekran.przytnij(coTeraz, w - 17) + " ";
         e.pisz(x + w - Ekran.szerokosc(podpowiedz) - 2, y, podpowiedz, Paleta.ZLOTO, Ekran.BEZ_ZMIAN, true);
         int wiersze = h - 2;
