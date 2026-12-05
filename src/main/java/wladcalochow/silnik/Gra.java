@@ -58,7 +58,7 @@ public class Gra implements Serializable {
 
     /**
      * Rozgrywka z pomocą: gracz choć raz nacisnął klawisz ukrytych podpowiedzi albo grał za niego Claude.
-     * Raz oznaczona zostaje taka do końca. Starsze zapisy nie mają tego pola (false).
+     * Raz oznaczona zostaje taka do końca, chyba że gracz wpisze ukryty kod. Starsze zapisy nie mają tego pola (false).
      */
     private boolean oszukana;
 
@@ -405,9 +405,13 @@ public class Gra implements Serializable {
         return zdarzenia;
     }
 
-    /** Oznacza rozgrywkę jako oszukaną. Nie da się tego cofnąć. */
+    /** Oznacza rozgrywkę jako oszukaną. W grze cofa to tylko ukryty kod (Aplikacja.KOD_PI). */
     public void oznaczOszukana() {
         oszukana = true;
+    }
+
+    public void odznaczOszukana() {
+        oszukana = false;
     }
 
     public boolean czyOszukana() {

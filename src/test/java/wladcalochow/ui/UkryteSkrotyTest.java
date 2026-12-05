@@ -90,6 +90,35 @@ class UkryteSkrotyTest {
         assertTrue(a.klatka().tekst().contains("oszukana"), a.klatka().tekst());
     }
 
+    private static void wpisz(Aplikacja a, String cyfry) {
+        for (char c : cyfry.toCharArray()) {
+            znak(a, c);
+        }
+    }
+
+    @Test
+    void kodPiWPomocyZdejmujeEtykieteOszukana(@TempDir Path katalog) {
+        Aplikacja a = poranek(katalog);
+        znak(a, 'e');
+        assertTrue(a.gra().czyOszukana());
+        znak(a, 'h');
+        assertTrue(a.czyDialog(), "H otwiera Pomoc");
+        wpisz(a, Aplikacja.KOD_PI);
+        assertFalse(a.gra().czyOszukana(), "kod w Pomocy zdejmuje etykietę");
+        assertTrue(a.czyDialog(), "cyfry nie przewracają stron ani nie zamykają Pomocy");
+    }
+
+    @Test
+    void kodPiPozaPomocaNicNieRobi(@TempDir Path katalog) {
+        Aplikacja a = poranek(katalog);
+        znak(a, 'e');
+        wpisz(a, Aplikacja.KOD_PI);
+        assertTrue(a.gra().czyOszukana(), "na ekranie gry kod nie działa");
+        znak(a, '?');
+        wpisz(a, Aplikacja.KOD_PI);
+        assertTrue(a.gra().czyOszukana(), "w oknie skrótów kod nie działa");
+    }
+
     @Test
     void pomocNieWspominaOKlawiszuE() {
         for (Doradca.Strona strona : Doradca.STRONY) {

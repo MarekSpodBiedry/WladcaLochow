@@ -265,6 +265,9 @@ public final class Aplikacja {
     }
 
     void obsluz(Wejscie wejscie) {
+        if (wejscie instanceof Wejscie.Znak znak) {
+            sprawdzKodPi(znak.znak());
+        }
         if (wejscie instanceof Wejscie.Ruch ruch) {
             // Najechanie: przycisk pod kursorem się podświetla, a w oknie zaznacza się opcja pod kursorem.
             // Przerysowanie tylko wtedy, gdy kursor wszedł na inny przycisk albo inną opcję.
@@ -658,6 +661,27 @@ public final class Aplikacja {
             });
         }
         return wiersze;
+    }
+
+    /** Ukryty kod: cyfry liczby pi wpisane w oknie Pomocy zdejmują z rozgrywki etykietę „oszukana”. */
+    static final String KOD_PI = "31415926535";
+    private final StringBuilder ostatnieCyfry = new StringBuilder();
+
+    private void sprawdzKodPi(char znak) {
+        if (!wPomocy() || znak < '0' || znak > '9') {
+            ostatnieCyfry.setLength(0);
+            return;
+        }
+        ostatnieCyfry.append(znak);
+        if (ostatnieCyfry.length() > KOD_PI.length()) {
+            ostatnieCyfry.deleteCharAt(0);
+        }
+        if (ostatnieCyfry.toString().equals(KOD_PI) && gra != null && gra.czyOszukana()) {
+            gra.odznaczOszukana();
+            ostatnieCyfry.setLength(0);
+            // Rano i po końcu gry zapis idzie od razu; w innej fazie dnia złapie to najbliższy poranny zapis.
+            zapisz();
+        }
     }
 
     private void przelaczRadyEksperta() {
