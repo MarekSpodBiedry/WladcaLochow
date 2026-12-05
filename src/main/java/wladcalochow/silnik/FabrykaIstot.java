@@ -54,7 +54,7 @@ public final class FabrykaIstot {
         "Pani Rozrzutka"};
     private static final String[] PRACA_RAMBO = {"Sierżant Pięść", "Kapral Młot", "Major Twardziel",
         "Brygadzista Kilof", "Werbownik Hak", "Dozorca Bat", "Kadrowa Żyleta", "Kapitan Stal"};
-    private static final String[] PRACA_BYLEJAKI = {"Pan Rozrzutny", "Pan Odkładacz", "Pani Na Oko",
+    private static final String[] PRACA_BYLEJAKI = {"Pan Nie-Mój-Problem", "Pan Odkładacz", "Pani Na Oko",
         "Wuj Byleco", "Stryj Spóźnialski", "Pani Później", "Kuzyn Leniwiec", "Pan Chałtura"};
 
     private FabrykaIstot() {
