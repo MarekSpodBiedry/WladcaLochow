@@ -396,6 +396,7 @@ public final class Aplikacja {
         Scena.rysuj(e, (e.szer - sw) / 2, ty + 8, sw, Scena.Pora.NOC, List.of(), List.of(), null, null);
 
         List<ZapisGry.Slot> sloty = ZapisGry.sloty(folderZapisow);
+        rysujRekord(e, (e.szer - sw) / 2, ty + 8, ZapisGry.rekord(folderZapisow, sloty));
         boolean doKontynuacji = ZapisGry.ostatniDoKontynuacji(sloty).isPresent();
         boolean jestZapis = sloty.stream().anyMatch(ZapisGry.Slot::zajety);
         List<Guzik> guziki = new ArrayList<>();
@@ -681,7 +682,50 @@ public final class Aplikacja {
             ostatnieCyfry.setLength(0);
             // Rano i po końcu gry zapis idzie od razu; w innej fazie dnia złapie to najbliższy poranny zapis.
             zapisz();
+            zapiszRekord();
         }
+    }
+
+    /** Zakończona, nieoszukana gra może być nowym rekordem (plik rekordu przetrwa nadpisanie slotu). */
+    private void zapiszRekord() {
+        if (gra == null || !gra.czyKoniecGry() || gra.czyOszukana()) {
+            return;
+        }
+        try {
+            ZapisGry.zapiszRekord(folderZapisow, gra);
+        } catch (IOException | RuntimeException e) {
+            komunikat = "Nie udało się zapisać rekordu: " + e.getMessage();
+        }
+    }
+
+    /**
+     * Rekord w niebie sceny menu, między górami a księżycem: mały napis „rekord”, duże pochylone cyfry
+     * w kolorze wyniku z przesuwającym się błyskiem i „dni”. Rysujemy tylko znaki, gwiazdy w tle zostają.
+     */
+    private void rysujRekord(Ekran e, int xSceny, int ySceny, int rekord) {
+        if (rekord <= 0) {
+            return;
+        }
+        List<String> wiersze = CyfryRekordu.wiersze(rekord);
+        int x = xSceny + 38;
+        int xCyfr = x + 7;
+        long teraz = System.currentTimeMillis();
+        int kolor = CyfryRekordu.kolor(rekord);
+        e.pisz(x, ySceny + 1, "rekord", Paleta.TEKST_SLABY);
+        for (int w = 0; w < wiersze.size(); w++) {
+            String wiersz = wiersze.get(w);
+            // Od pierwszego do ostatniego znaku wiersza rysujemy też spacje, żeby gwiazdy nie świeciły w cyfrach.
+            int od = wiersz.length() - wiersz.stripLeading().length();
+            int doKonca = wiersz.stripTrailing().length();
+            for (int k = od; k < doKonca; k++) {
+                char znak = wiersz.charAt(k);
+                if (xCyfr + k < e.szer) {
+                    e.pisz(xCyfr + k, ySceny + w, String.valueOf(znak),
+                            CyfryRekordu.kolorWKolumnie(rekord, k, teraz), Ekran.BEZ_ZMIAN, true);
+                }
+            }
+        }
+        e.pisz(xCyfr + CyfryRekordu.szerokosc(rekord) + 1, ySceny + 3, "dni", kolor);
     }
 
     private void przelaczRadyEksperta() {
@@ -1622,6 +1666,7 @@ public final class Aplikacja {
         if (gra.czyKoniecGry()) {
             tryb = Tryb.KONIEC_GRY;
             zapisz();
+            zapiszRekord();
             dialogKoniec();
         } else {
             tryb = Tryb.WIECZOR;

@@ -95,6 +95,42 @@ public final class ZapisGry {
         return wynik;
     }
 
+    /** Plik z rekordem: sama liczba dni najdłuższego zakończonego, nieoszukanego panowania. */
+    public static Path plikRekordu(Path folder) {
+        return folder.resolve("rekord.txt");
+    }
+
+    /**
+     * Rekord: najdłuższe zakończone panowanie bez etykiety „oszukana”. Bierze większą z dwóch liczb:
+     * z pliku rekordu (przetrwa nadpisanie slotu) i z zakończonych gier w slotach. 0, gdy nie ma żadnej.
+     */
+    public static int rekord(Path folder, List<Slot> sloty) {
+        int zPliku = 0;
+        try {
+            Path plik = plikRekordu(folder);
+            if (Files.isRegularFile(plik)) {
+                zPliku = Math.max(0, Integer.parseInt(Files.readString(plik).trim()));
+            }
+        } catch (IOException | NumberFormatException e) {
+            // uszkodzony plik rekordu: liczą się same sloty
+        }
+        int zeSlotow = sloty.stream().map(Slot::gra).flatMap(Optional::stream)
+                .filter(g -> g.czyKoniecGry() && !g.czyOszukana())
+                .mapToInt(Gra::getNumerDnia).max().orElse(0);
+        return Math.max(zPliku, zeSlotow);
+    }
+
+    /** Zapisuje zakończoną, nieoszukaną grę jako rekord, jeśli jest dłuższa od dotychczasowego. */
+    public static void zapiszRekord(Path folder, Gra gra) throws IOException {
+        if (!gra.czyKoniecGry() || gra.czyOszukana()) {
+            return;
+        }
+        if (gra.getNumerDnia() > rekord(folder, List.of())) {
+            Files.createDirectories(folder);
+            Files.writeString(plikRekordu(folder), String.valueOf(gra.getNumerDnia()));
+        }
+    }
+
     /** Pierwszy wolny slot. */
     public static Optional<Slot> wolnySlot(List<Slot> sloty) {
         return sloty.stream().filter(slot -> !slot.zajety()).findFirst();
