@@ -34,6 +34,8 @@ class RadyEkspertaTest {
         assertFalse(a.klatka().tekst().contains("Co zrobiłby ekspert"), "domyślnie gracz kombinuje sam");
         a.obsluz(new Wejscie.Znak('e'));
         a.rysuj();
+        a.obsluz(new Wejscie.Znak('2')); // ostrzeżenie: Włącz mimo to
+        a.rysuj();
         String ekran = a.klatka().tekst();
         assertTrue(ekran.contains("Co zrobiłby ekspert"), ekran);
         a.obsluz(new Wejscie.Znak('e'));
@@ -47,6 +49,8 @@ class RadyEkspertaTest {
         gra.getLoch().getSkarbiec().wplac(2000);  // stać na ulepszenie, więc ekspert ma co radzić
         Aplikacja a = poranek(katalog, 124, 36, gra);
         a.obsluz(new Wejscie.Znak('e'));
+        a.rysuj();
+        a.obsluz(new Wejscie.Znak('2'));
         a.rysuj();
         assertFalse(Ekspert.rady(gra).isEmpty());
         String powod = Ekspert.rady(gra).get(0).powod();
@@ -67,6 +71,8 @@ class RadyEkspertaTest {
             }
             Aplikacja a = poranek(katalog.resolve("z" + ziarno), Aplikacja.MIN_SZER, Aplikacja.MIN_WYS, gra);
             a.obsluz(new Wejscie.Znak('e'));
+            a.rysuj();
+            a.obsluz(new Wejscie.Znak('2'));
             a.rysuj();
             String ekran = a.klatka().tekst();
             assertTrue(ekran.contains("Co zrobiłby ekspert"), ekran);

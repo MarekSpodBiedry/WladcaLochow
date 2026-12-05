@@ -95,13 +95,13 @@ public final class ZapisGry {
         return wynik;
     }
 
-    /** Plik z rekordem: sama liczba dni najdłuższego zakończonego, nieoszukanego panowania. */
+    /** Plik z rekordem: sama liczba dni najdłuższego zakończonego panowania (bez dni po pierwszej pomocy). */
     public static Path plikRekordu(Path folder) {
         return folder.resolve("rekord.txt");
     }
 
     /**
-     * Rekord: najdłuższe zakończone panowanie bez etykiety „oszukana”. Bierze większą z dwóch liczb:
+     * Rekord: najdłuższe zakończone panowanie (oszukane tylko do dnia pierwszej pomocy). Bierze większą z dwóch liczb:
      * z pliku rekordu (przetrwa nadpisanie slotu) i z zakończonych gier w slotach. 0, gdy nie ma żadnej.
      */
     public static int rekord(Path folder, List<Slot> sloty) {
@@ -115,19 +115,23 @@ public final class ZapisGry {
             // uszkodzony plik rekordu: liczą się same sloty
         }
         int zeSlotow = sloty.stream().map(Slot::gra).flatMap(Optional::stream)
-                .filter(g -> g.czyKoniecGry() && !g.czyOszukana())
-                .mapToInt(Gra::getNumerDnia).max().orElse(0);
+                .filter(Gra::czyKoniecGry)
+                .mapToInt(Gra::dniDoRekordu).max().orElse(0);
         return Math.max(zPliku, zeSlotow);
     }
 
-    /** Zapisuje zakończoną, nieoszukaną grę jako rekord, jeśli jest dłuższa od dotychczasowego. */
+    /**
+     * Zapisuje zakończoną grę jako rekord, jeśli jest dłuższa od dotychczasowego. Oszukana gra liczy się
+     * tylko dniami sprzed pierwszej pomocy.
+     */
     public static void zapiszRekord(Path folder, Gra gra) throws IOException {
-        if (!gra.czyKoniecGry() || gra.czyOszukana()) {
+        if (!gra.czyKoniecGry()) {
             return;
         }
-        if (gra.getNumerDnia() > rekord(folder, List.of())) {
+        int dni = gra.dniDoRekordu();
+        if (dni > rekord(folder, List.of())) {
             Files.createDirectories(folder);
-            Files.writeString(plikRekordu(folder), String.valueOf(gra.getNumerDnia()));
+            Files.writeString(plikRekordu(folder), String.valueOf(dni));
         }
     }
 

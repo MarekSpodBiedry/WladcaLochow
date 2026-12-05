@@ -686,9 +686,9 @@ public final class Aplikacja {
         }
     }
 
-    /** Zakończona, nieoszukana gra może być nowym rekordem (plik rekordu przetrwa nadpisanie slotu). */
+    /** Zakończona gra może być nowym rekordem, oszukana tylko dniami sprzed pierwszej pomocy (plik przetrwa nadpisanie slotu). */
     private void zapiszRekord() {
-        if (gra == null || !gra.czyKoniecGry() || gra.czyOszukana()) {
+        if (gra == null || !gra.czyKoniecGry()) {
             return;
         }
         try {
@@ -729,11 +729,40 @@ public final class Aplikacja {
     }
 
     private void przelaczRadyEksperta() {
-        radyEksperta = !radyEksperta;
-        // Samo naciśnięcie E w grze (także wyłączenie) oznacza rozgrywkę jako oszukaną.
-        if (gra != null) {
-            gra.oznaczOszukana();
+        poOstrzezeniu(() -> {
+            radyEksperta = !radyEksperta;
+            // Samo naciśnięcie E w grze (także wyłączenie) oznacza rozgrywkę jako oszukaną.
+            if (gra != null) {
+                gra.oznaczOszukana();
+            }
+        });
+    }
+
+    /**
+     * Pomoc (C albo E) unieważnia rozgrywkę, więc najpierw ostrzegamy jaskrawą czerwienią, z Anuluj
+     * zaznaczonym na start. W grze już oszukanej nie ma czego unieważniać, więc akcja idzie od razu.
+     */
+    private void poOstrzezeniu(Runnable akcja) {
+        boolean wGrze = gra != null && tryb != Tryb.MENU;
+        if (wGrze ? gra.czyOszukana() : claudeGra) {
+            akcja.run();
+            return;
         }
+        int czerwien = Paleta.CZERWIEN_JASKRAWA;
+        List<Dialog.Linia> wstep = new ArrayList<>();
+        wstep.add(Dialog.Linia.z(Wiersze.g(wGrze ? "Ta pomoc unieważni tę rozgrywkę." : "Ta pomoc unieważni następną rozgrywkę.",
+                czerwien)));
+        wstep.add(Dialog.Linia.pusta());
+        wstep.add(Dialog.Linia.z(Wiersze.g(wGrze
+                ? "Do rekordu policzy się tylko " + (gra.getNumerDnia() - 1) + " dni przetrwanych przed tym dniem."
+                : "Do rekordu nie policzy się z niej ani jeden dzień.", czerwien)));
+        wstep.add(Dialog.Linia.z(Wiersze.g("Etykieta „oszukana” zostanie do końca gry.", czerwien)));
+        dialog = Dialog.zLiniami("Uwaga", wstep, List.of(
+                new Dialog.Opcja("Anuluj", "Graj dalej bez pomocy.", true, this::zamknijDialog),
+                new Dialog.Opcja("Włącz mimo to", "Rozgrywka zostanie oznaczona jako oszukana.", true, () -> {
+                    zamknijDialog();
+                    akcja.run();
+                })), this::zamknijDialog);
     }
 
     /** Objaśnienie symboli wpisane w dolną krawędź ramki. */
@@ -1329,6 +1358,10 @@ public final class Aplikacja {
 
     /** Włącza albo wyłącza Claude'a. W trakcie poranka od razu prosi go o decyzje albo przestaje czekać. */
     private void przelaczClaude() {
+        poOstrzezeniu(this::przelaczClaudeBezOstrzezenia);
+    }
+
+    private void przelaczClaudeBezOstrzezenia() {
         claudeGra = !claudeGra;
         // Naciśnięcie C w trakcie gry oznacza ją jako oszukaną; gra rozpoczęta z Claude'em oznacza się,
         // gdy Claude podejmie pierwszą decyzję.
@@ -1680,8 +1713,9 @@ public final class Aplikacja {
         wstep.add(Dialog.Linia.z(Wiersze.slaby("Twoje panowanie trwało "),
                 Wiersze.g(gra.getNumerDnia() + " dni", Paleta.ZLOTO), Wiersze.slaby(".")));
         if (gra.czyOszukana()) {
-            wstep.add(Dialog.Linia.z(Wiersze.g("Rozgrywka oszukana", Paleta.CZERWIEN),
-                    Wiersze.slaby(": korzystała z pomocy, więc wynik się nie liczy.")));
+            String odDnia = gra.getDzienOszukania() > 0 ? " od dnia " + gra.getDzienOszukania() : "";
+            wstep.add(Dialog.Linia.z(Wiersze.g("Rozgrywka oszukana" + odDnia, Paleta.CZERWIEN_JASKRAWA),
+                    Wiersze.slaby(": do rekordu liczy się " + gra.dniDoRekordu() + " dni.")));
         }
         wstep.add(Dialog.Linia.pusta());
         if (slot > 0) {

@@ -42,6 +42,7 @@ class MostClaudeTest {
         Aplikacja aplikacja = new Aplikacja(new KonsolaBezEkranu(SZER, WYS), katalog.resolve("zapisy"), 5L, claude);
         aplikacja.rysuj();
         znak(aplikacja, 'c');
+        znak(aplikacja, '2'); // ostrzeżenie: Włącz mimo to
         assertTrue(aplikacja.klatka().tekst().contains("Claude: wł."));
         znak(aplikacja, 'n');
 
@@ -100,6 +101,7 @@ class MostClaudeTest {
         Aplikacja aplikacja = new Aplikacja(new KonsolaBezEkranu(SZER, WYS), katalog.resolve("zapisy"), 7L, claude);
         aplikacja.rysuj();
         znak(aplikacja, 'c');
+        znak(aplikacja, '2'); // ostrzeżenie: Włącz mimo to
         znak(aplikacja, 'n');
         long teraz = 0;
         String ostatniaOdpowiedz = "";
@@ -143,6 +145,7 @@ class MostClaudeTest {
         Aplikacja aplikacja = new Aplikacja(new KonsolaBezEkranu(SZER, WYS), katalog.resolve("zapisy"), 6L, claude);
         aplikacja.rysuj();
         znak(aplikacja, 'c');
+        znak(aplikacja, '2'); // ostrzeżenie: Włącz mimo to
         znak(aplikacja, 'n');
         odpisz(claude, "id: " + id(stan(claude)) + "\nstart: MF1 MP1\n");
         aplikacja.sprawdzClaude();

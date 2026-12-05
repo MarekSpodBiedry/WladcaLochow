@@ -1,5 +1,6 @@
 package wladcalochow.ui;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -22,6 +23,7 @@ class UkryteSkrotyTest {
         a.rysuj();
         assertFalse(a.klatka().tekst().contains("Claude"), a.klatka().tekst());
         znak(a, 'c');
+        znak(a, '2');
         assertTrue(a.klatka().tekst().contains("Claude: wł."), "po C widać, że Claude jest włączony");
         znak(a, 'c');
         assertFalse(a.klatka().tekst().contains("Claude"), "po drugim C przycisk znika");
@@ -38,6 +40,7 @@ class UkryteSkrotyTest {
         assertFalse(ekran.contains("E: rady"), ekran);
         assertFalse(ekran.toLowerCase().contains("ekspert"), ekran);
         znak(a, 'e');
+        znak(a, '2');
         assertTrue(a.klatka().tekst().contains("Co zrobiłby ekspert"), "E dalej włącza rady");
     }
 
@@ -61,6 +64,7 @@ class UkryteSkrotyTest {
     void nacisniecieEOznaczaGreJakoOszukanaNawetPoWylaczeniu(@TempDir Path katalog) {
         Aplikacja a = poranek(katalog);
         znak(a, 'e');
+        znak(a, '2');
         znak(a, 'e');
         assertTrue(a.gra().czyOszukana());
     }
@@ -69,6 +73,7 @@ class UkryteSkrotyTest {
     void nacisniecieCWGrzeOznaczaGreJakoOszukana(@TempDir Path katalog) {
         Aplikacja a = poranek(katalog);
         znak(a, 'c');
+        znak(a, '2');
         znak(a, 'c');
         assertTrue(a.gra().czyOszukana());
     }
@@ -100,6 +105,7 @@ class UkryteSkrotyTest {
     void kodPiWPomocyZdejmujeEtykieteOszukana(@TempDir Path katalog) {
         Aplikacja a = poranek(katalog);
         znak(a, 'e');
+        znak(a, '2');
         assertTrue(a.gra().czyOszukana());
         znak(a, 'h');
         assertTrue(a.czyDialog(), "H otwiera Pomoc");
@@ -112,11 +118,56 @@ class UkryteSkrotyTest {
     void kodPiPozaPomocaNicNieRobi(@TempDir Path katalog) {
         Aplikacja a = poranek(katalog);
         znak(a, 'e');
+        znak(a, '2');
         wpisz(a, Aplikacja.KOD_PI);
         assertTrue(a.gra().czyOszukana(), "na ekranie gry kod nie działa");
         znak(a, '?');
         wpisz(a, Aplikacja.KOD_PI);
         assertTrue(a.gra().czyOszukana(), "w oknie skrótów kod nie działa");
+    }
+
+    @Test
+    void ostrzezenieMaAnulujNaStarcieIAnulowanieNicNieZmienia(@TempDir Path katalog) {
+        Aplikacja a = poranek(katalog);
+        znak(a, 'e');
+        String ekran = a.klatka().tekst();
+        assertTrue(a.czyDialog() && ekran.contains("unieważni"), ekran);
+        assertTrue(ekran.lines().anyMatch(l -> l.contains("▶") && l.contains("Anuluj")), "Anuluj zaznaczone na start");
+        a.obsluz(new Wejscie.Klawisz(Wejscie.Rodzaj.ENTER));
+        a.rysuj();
+        assertFalse(a.czyDialog());
+        assertFalse(a.gra().czyOszukana(), "Anuluj nie oszukuje");
+        assertFalse(a.klatka().tekst().contains("Co zrobiłby ekspert"), "Anuluj nie włącza rad");
+        znak(a, 'c');
+        znak(a, '1');
+        assertFalse(a.gra().czyOszukana(), "to samo dla C");
+    }
+
+    @Test
+    void wOszukanejGrzeNieMaJuzOstrzezenia(@TempDir Path katalog) {
+        Aplikacja a = poranek(katalog);
+        a.gra().oznaczOszukana();
+        znak(a, 'e');
+        assertFalse(a.czyDialog(), "gra już oszukana, więc E działa od razu");
+        assertTrue(a.klatka().tekst().contains("Co zrobiłby ekspert"));
+    }
+
+    @Test
+    void graPamietaDzienPierwszejPomocyIDoRekorduLiczySieTylkoWczesniej(@TempDir Path katalog) throws Exception {
+        Gra gra = Gra.nowa(7);
+        gra.rozpocznij(gra.getStartowiFinansow().get(0), gra.getStartowiPracy().get(0));
+        // Dzień 6 ustawiony wprost, żeby nie rozgrywać pięciu dni.
+        java.lang.reflect.Field numer = Gra.class.getDeclaredField("numerDnia");
+        numer.setAccessible(true);
+        numer.set(gra, 6);
+        int dzien = gra.getNumerDnia();
+        gra.oznaczOszukana();
+        gra.oznaczOszukana();
+        assertEquals(dzien, gra.getDzienOszukania(), "liczy się pierwszy raz");
+        assertEquals(dzien - 1, gra.dniDoRekordu());
+        gra.odznaczOszukana();
+        assertEquals(0, gra.getDzienOszukania());
+        assertEquals(gra.getNumerDnia(), gra.dniDoRekordu(), "po kodzie pi liczy się całe panowanie");
     }
 
     @Test

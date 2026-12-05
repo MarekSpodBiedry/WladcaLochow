@@ -163,6 +163,7 @@ class OknoSkrotowTest {
         assertTrue(a.dostepneSkroty().containsAll(List.of('c', 'e')), "C i E dalej są skrótami rano");
         assertFalse(a.klatka().tekst().contains("Co zrobiłby ekspert"));
         znak(a, 'e');
+        znak(a, '2'); // ostrzeżenie: Włącz mimo to
         assertTrue(a.klatka().tekst().contains("Co zrobiłby ekspert"), a.klatka().tekst());
     }
 

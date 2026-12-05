@@ -17,6 +17,8 @@ final class Paleta {
 
     static final int ZLOTO = 0xF0B840;
     static final int CZERWIEN = 0xE2574C;
+    /** Ostrzeżenia, których nie wolno przeoczyć (np. przed unieważnieniem rozgrywki): pełna, jaskrawa czerwień. */
+    static final int CZERWIEN_JASKRAWA = 0xFF1F1F;
     static final int ZIELEN = 0x4DB37E;
     static final int NIEBIESKI = 0x4FA3DB;
     static final int FIOLET = 0x9E7FDB;

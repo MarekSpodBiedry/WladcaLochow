@@ -16,15 +16,31 @@ import wladcalochow.silnik.ZapisGry;
 class RekordTest {
 
     /** Zakończona gra z podaną liczbą dni (pola ustawione wprost, żeby nie rozgrywać setek dni). */
+    /** Oszukana od pierwszego dnia, więc do rekordu nie liczy się z niej nic. */
     private static Gra zakonczona(int dni, boolean oszukana) throws Exception {
+        return zakonczona(dni, oszukana ? 1 : 0);
+    }
+
+    /** dzienOszukania 0: uczciwa gra; inaczej pomoc włączona tego dnia. */
+    private static Gra zakonczona(int dni, int dzienOszukania) throws Exception {
         Gra gra = Gra.nowa(dni);
         gra.rozpocznij(gra.getStartowiFinansow().get(0), gra.getStartowiPracy().get(0));
-        ustaw(gra, "numerDnia", dni);
-        ustaw(gra, "koniecGry", true);
-        if (oszukana) {
+        if (dzienOszukania > 0) {
+            ustaw(gra, "numerDnia", dzienOszukania);
             gra.oznaczOszukana();
         }
+        ustaw(gra, "numerDnia", dni);
+        ustaw(gra, "koniecGry", true);
         return gra;
+    }
+
+    @Test
+    void oszukanaGraLiczySieDoRekorduDniamiSprzedPomocy(@TempDir Path folder) throws Exception {
+        ZapisGry.zapisz(zakonczona(150, false), ZapisGry.plikSlotu(folder, 1));
+        ZapisGry.zapisz(zakonczona(400, 181), ZapisGry.plikSlotu(folder, 2));
+        assertEquals(180, ZapisGry.rekord(folder, ZapisGry.sloty(folder)), "180 uczciwych dni dalej się liczy");
+        ZapisGry.zapiszRekord(folder, zakonczona(400, 181));
+        assertEquals("180", Files.readString(ZapisGry.plikRekordu(folder)).trim());
     }
 
     private static void ustaw(Gra gra, String pole, Object wartosc) throws Exception {

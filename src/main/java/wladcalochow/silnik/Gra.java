@@ -61,6 +61,8 @@ public class Gra implements Serializable {
      * Raz oznaczona zostaje taka do końca, chyba że gracz wpisze ukryty kod. Starsze zapisy nie mają tego pola (false).
      */
     private boolean oszukana;
+    /** Dzień pierwszej pomocy w oszukanej grze; do rekordu liczą się dni przed nim. Starsze zapisy: 0. */
+    private int dzienOszukania;
 
     private int numerDnia;
     private DzienGry dzien;
@@ -405,13 +407,33 @@ public class Gra implements Serializable {
         return zdarzenia;
     }
 
-    /** Oznacza rozgrywkę jako oszukaną. W grze cofa to tylko ukryty kod (Aplikacja.KOD_PI). */
+    /**
+     * Oznacza rozgrywkę jako oszukaną i zapamiętuje dzień, w którym to się stało (tylko pierwszy raz).
+     * W grze cofa to tylko ukryty kod (Aplikacja.KOD_PI).
+     */
     public void oznaczOszukana() {
-        oszukana = true;
+        if (!oszukana) {
+            oszukana = true;
+            dzienOszukania = numerDnia;
+        }
     }
 
     public void odznaczOszukana() {
         oszukana = false;
+        dzienOszukania = 0;
+    }
+
+    /** Dzień, w którym gracz pierwszy raz sięgnął po pomoc (0: gra nie jest oszukana albo zapis tego nie zna). */
+    public int getDzienOszukania() {
+        return dzienOszukania;
+    }
+
+    /**
+     * Ile dni tej rozgrywki liczy się do rekordu: całe panowanie, a w oszukanej grze tylko dni
+     * przetrwane przed dniem, w którym gracz sięgnął po pomoc.
+     */
+    public int dniDoRekordu() {
+        return oszukana ? Math.max(0, dzienOszukania - 1) : numerDnia;
     }
 
     public boolean czyOszukana() {
