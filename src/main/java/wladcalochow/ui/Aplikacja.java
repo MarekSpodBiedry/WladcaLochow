@@ -1599,17 +1599,19 @@ public final class Aplikacja {
         }
         wstep.add(Dialog.Linia.z(Wiersze.slaby("Ziarno rozgrywki "), Wiersze.k(String.valueOf(gra.getZiarno()),
                 Paleta.TEKST)));
-        List<Dialog.Opcja> opcje = new ArrayList<>(wierszeStatystyk(gra.getStatystyki()));
+        // Przyciski na górze, żeby statystyki ich nie wypchnęły poza ekran (okno się przewija, przyciski mają być widać).
+        List<Dialog.Opcja> opcje = new ArrayList<>();
+        opcje.add(new Dialog.Opcja("Obejrzyj loch", "", true, this::zamknijDialog));
+        opcje.add(new Dialog.Opcja("Nowa gra", "", true, this::nowaGra));
+        opcje.add(new Dialog.Opcja("Menu główne", "", true, this::wyjdzDoMenu));
+        opcje.add(Wiersze.odstep());
+        opcje.addAll(wierszeStatystyk(gra.getStatystyki()));
         // Ostatni dzień w ramkach: kto poległ, kto odszedł.
         List<Dialog.Ramka> ramki = gra.getDzien() == null ? List.of() : ramkiZalogi(gra.getDzien().getBilans());
         if (!ramki.isEmpty()) {
             opcje.add(Wiersze.sekcja("Ostatni dzień", null));
             opcje.add(Dialog.Opcja.ramki(ramki));
-            opcje.add(Wiersze.odstep());
         }
-        opcje.add(new Dialog.Opcja("Obejrzyj loch", "", true, this::zamknijDialog));
-        opcje.add(new Dialog.Opcja("Nowa gra", "", true, this::nowaGra));
-        opcje.add(new Dialog.Opcja("Menu główne", "", true, this::wyjdzDoMenu));
         dialog = Dialog.zLiniami("Loch upadł", wstep, opcje, this::zamknijDialog);
     }
 
