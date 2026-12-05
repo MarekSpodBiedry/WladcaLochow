@@ -275,6 +275,7 @@ public class Gra implements Serializable {
         int koszt = koszt(rozkaz);
         // Polecenie zapisujemy przed wykonaniem: zwolnienie zmienia numery potworów.
         zapiszDecyzje(polecenie(rozkaz));
+        getStatystyki().doliczRozkaz(rozkaz);
         loch.getSkarbiec().wyplac(koszt);
         dzien.zuzyjRozkaz(koszt);
         String skutek = switch (rozkaz) {

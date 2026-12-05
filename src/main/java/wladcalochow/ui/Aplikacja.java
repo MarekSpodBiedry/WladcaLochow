@@ -1630,7 +1630,48 @@ public final class Aplikacja {
         opcje.add(wierszBilansu("Potwory", Wiersze.komorka(s.getPotworyZatrudnione() + " / " + s.getPotworyPolegle()
                 + " / " + s.getPotworyOdeszle(), Paleta.TEKST), "zatrudnione / poległe / odeszłe"));
         opcje.add(Wiersze.odstep());
+
+        opcje.add(Wiersze.sekcja("Statystyki szczegółowe", null));
+        opcje.add(wierszBilansu("Złoto z kopalni", Wiersze.komorka(Wiersze.g(zeZnakiem(s.getKopalnia()), Paleta.ZIELEN)),
+                ""));
+        opcje.add(wierszBilansu("Łupy z bohaterów", Wiersze.komorka(Wiersze.g(zeZnakiem(s.getLupy()), Paleta.ZIELEN)),
+                ""));
+        opcje.add(wierszBilansu("Żołd wypłacony", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getZold()), Paleta.CZERWIEN)),
+                ""));
+        opcje.add(wierszBilansu("Pensje ministrów", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getPensje()),
+                Paleta.CZERWIEN)), ""));
+        opcje.add(wierszBilansu("Rekrutacja", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getRekrutacja()), Paleta.CZERWIEN)),
+                ""));
+        opcje.add(wierszBilansu("Rozkazy", Wiersze.komorka(Wiersze.g(zeZnakiem(-s.getRozkazy()), Paleta.CZERWIEN)), ""));
+        opcje.add(wierszBilansu("Awanse potworów", Wiersze.komorka(String.valueOf(s.getAwanse()), Paleta.TEKST), ""));
+        opcje.add(wierszBilansu("Odeszli ministrowie", Wiersze.komorka(String.valueOf(s.getMinistrowieOdeszli()),
+                Paleta.TEKST), ""));
+        opcje.add(wierszBilansu("Najlepszy dzień", Wiersze.komorka(Wiersze.g(zeZnakiem(s.getNajlepszyDzien()),
+                s.getNajlepszyDzien() >= 0 ? Paleta.ZIELEN : Paleta.CZERWIEN)), "zmiana złota w skarbcu"));
+        opcje.add(wierszBilansu("Najgorszy dzień", Wiersze.komorka(Wiersze.g(zeZnakiem(s.getNajgorszyDzien()),
+                s.getNajgorszyDzien() >= 0 ? Paleta.ZIELEN : Paleta.CZERWIEN)), "zmiana złota w skarbcu"));
+        opcje.add(Wiersze.odstep());
+
+        opcje.add(Wiersze.sekcja("Wydane rozkazy", null));
+        opcje.add(wierszLiczby("Rozkazy razem", s.getRozkazyRazem(), ""));
+        opcje.add(wierszLiczby("Zmiany postawy", s.getZmianyPostawy(), ""));
+        opcje.add(wierszLiczby("Premie", s.getPremie(), ""));
+        opcje.add(wierszLiczby("Potwory zwolnione", s.getZwolnienia(), "w tym ranni: " + s.getZwolnieniRanni()));
+        opcje.add(wierszLiczby("Potwory leczone w szpitalu", s.getLeczenia(), ""));
+        opcje.add(wierszLiczby("Wyprawy", s.getWyprawy(), "potworów wysłanych: " + s.getPotworyNaWyprawach()));
+        opcje.add(wierszLiczby("Inwestycje", s.getInwestycje(), ""));
+        opcje.add(wierszLiczby("Dokładny zwiad", s.getZwiady(), ""));
+        opcje.add(wierszLiczby("Ulepszenia lochu", s.getUlepszenia(), ""));
+        opcje.add(wierszLiczby("Zmiany limitu rekrutacji", s.getZmianyLimituRekrutacji(), ""));
+        opcje.add(wierszLiczby("Zmiany ministra finansów", s.getZmianyMinistraFinansow(), ""));
+        opcje.add(wierszLiczby("Zmiany ministra pracy", s.getZmianyMinistraPracy(), ""));
+        opcje.add(Wiersze.odstep());
         return opcje;
+    }
+
+    /** Wiersz z samą liczbą w zwykłym kolorze. */
+    private static Dialog.Opcja wierszLiczby(String etykieta, int liczba, String szczegoly) {
+        return wierszBilansu(etykieta, Wiersze.komorka(String.valueOf(liczba), Paleta.TEKST), szczegoly);
     }
 
     /** Wiersz podsumowania: szara etykieta, wartość i szczegóły. */
