@@ -47,7 +47,8 @@ final class Doradca {
                     "Cel: przetrwać jak najwięcej dni. Loch upada po trzech przegranych obronach bez wygranej pomiędzy. "
                             + "Łapówka ani spokojny dzień nie zerują tego licznika, tylko wygrana obrona.",
                     "Nie walczysz sam i nie sterujesz potworami. Ty rządzisz: wybierasz ministrów "
-                            + "i wydajesz rozkazy, a reszta dzieje się sama.")),
+                            + "i wydajesz rozkazy, a reszta dzieje się sama.",
+                    "Wszystkie klawisze pokazuje okno skrótów: naciśnij ?.")),
             new Strona("Jak mija dzień", List.of(
                     "1 Rozkazy: rano decydujesz Ty. Masz najwyżej 2 rozkazy dziennie.",
                     "2 Rekrutacja: wpływa złoto, ministrowie zatrudniają potwory i wysyłają co trzeciego "
