@@ -354,6 +354,8 @@ public final class Aplikacja {
             } else {
                 rysujPulpit(e);
             }
+            // Na pasku nie ma miejsca na przycisk, więc okno skrótów otwiera sam klawisz ?.
+            skroty.put('?', this::dialogSkroty);
             if (dialog != null) {
                 strefy.clear();
                 skroty.clear();
@@ -995,6 +997,11 @@ public final class Aplikacja {
     /** Krótkie przedstawienie gry dla kogoś, kto widzi ją pierwszy raz. Kończy się propozycją nowej gry. */
     private void dialogOGrze() {
         strona(Doradca.O_GRZE, 0, "Nowa gra", this::nowaGra, this::zamknijDialog);
+    }
+
+    /** Okno ze wszystkimi klawiszami gry (klawisz ?). */
+    private void dialogSkroty() {
+        strona(Skroty.STRONY, 0, "Zamknij", this::zamknijDialog, this::zamknijDialog);
     }
 
     /** Nowa gra trafia do pierwszego wolnego slotu. Gdy wszystkie są zajęte, gracz wybiera, który zastąpić. */

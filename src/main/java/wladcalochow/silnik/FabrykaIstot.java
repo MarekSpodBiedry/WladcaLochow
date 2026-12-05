@@ -29,33 +29,33 @@ public final class FabrykaIstot {
 
     // Pule są większe niż największa liczba istot jednego rodzaju naraz (loch + kandydaci, atak),
     // więc imiona się nie powtarzają i nie trzeba do nich dopisywać numerów.
-    private static final String[] GOBLINY = {"Zgrzyt", "Pchełka", "Smark", "Chichot", "Gnilec", "Wypłosz",
-        "Kleks", "Ścierwek", "Bzdryl", "Purchawka", "Glut", "Świst", "Okruch", "Chrzęst", "Pisk", "Mamlas",
-        "Ropuch", "Kikut", "Szczypek", "Brudas"};
-    private static final String[] ORKI = {"Gruk", "Morg", "Urzak", "Brzdęk", "Gromokieł", "Zgniot", "Harat",
-        "Burgul", "Krwawiec", "Drągal", "Łomot", "Szczerb", "Warchoł", "Rozpruwacz", "Dzik", "Trzask",
+    private static final String[] GOBLINY = {"Lepper", "Chytry Kikut", "Szczerbaty", "Krzywousty", "Gnilec", "Krzywooki",
+        "Kopyto", "Kłapouch", "Gnojek", "Kula u Nogi", "Glut", "Ślepy", "Zgnilec", "Chrzęst", "Gnom", "Mamlas",
+        "Brudny Pazur", "Kikut", "Smarkacz", "Brudas"};
+    private static final String[] ORKI = {"Gruk", "Szary Borys", "Gargamel", "Brzdęk", "Gromokieł", "Zgniot", "Wielki",
+        "Bolek", "Krwawiec", "Drągal", "Łomot", "Szczerb", "Warchoł", "Rozpruwacz", "Dzik", "Trzask",
         "Kark", "Gburak", "Tasak", "Zadzior"};
-    private static final String[] OGRY = {"Buła", "Tłuczek", "Wielgus", "Kafar", "Mamrot", "Głaz", "Bęben",
-        "Kloc", "Gniotek", "Baniak", "Młot", "Kolos", "Brzuchacz", "Grzmot", "Taran", "Garb", "Zwalisty",
-        "Moloch", "Byk", "Piec"};
+    private static final String[] OGRY = {"Kluska", "Tłuczek", "Wielgus", "Kafar", "Mamrot", "Głaz", "Maks",
+        "Opasły Mirek", "Gniotek", "Beczka", "Młot", "Kolos", "Brzuchacz", "Grzmot", "Taran", "Garb", "Zwalisty",
+        "Moloch", "Byk", "Grubasek"};
     private static final String[] RYCERZE = {"Sir Bolko", "Sir Zawisza", "Sir Mściwój", "Sir Gniewko",
         "Sir Dobromir", "Sir Jaromir", "Sir Racibor", "Sir Zbyszko", "Sir Bożydar", "Sir Lutobor",
         "Sir Sędziwój", "Sir Wszebor", "Sir Niemir", "Sir Kazimir"};
     private static final String[] LUCZNICY = {"Bystra Jagna", "Cichy Wit", "Celna Dobrawa", "Leśny Bor",
-        "Wartki Miłosz", "Smukła Sława", "Sokoli Radek", "Czujna Wanda", "Zwinny Lech", "Rącza Mila",
+        "Wartki Miłosz", "Smukła Sława", "Sokoli Radek", "Czujna Wanda", "Zwinny Lech", "Sępie Oko",
         "Baczna Zofia", "Prędki Olek", "Cicha Bogna", "Strzelny Jur"};
-    private static final String[] ZLODZIEJE = {"Lepki Staś", "Cień", "Szybki Lolo", "Wytrych", "Kieszonka",
-        "Myszka", "Paluch", "Śliski Zenek", "Kocur", "Szmer", "Fant", "Długa Ręka", "Łasica", "Cichy Krok"};
+    private static final String[] ZLODZIEJE = {"Tusk", "Bezdomny", "Zwinna Małpa", "Szczurek", "Kieszonka",
+        "Szpenio", "Kieszonkowiec", "Śliski Zenek", "Przemytnik", "Szmer", "Fant", "Długa Ręka", "Łasica", "Cichy Krok"};
     // Każdy styl ministra ma własną pulę imion: to samo imię zawsze oznacza ten sam styl.
     private static final String[] FINANSE_ZACHOWAWCZY = {"Hieronim Skąpiec", "Baron Grosik", "Pani Moneta",
-        "Onufry Liczykrupa", "Ignacy Talar", "Kanclerz Trzos", "Skarbnik Kłódka", "Wdowa Oszczędna"};
-    private static final String[] FINANSE_ROZRZUTNY = {"Hrabina Sakiewka", "Walenty Dukat",
-        "Zenobiusz Rachmistrz", "Księgowa Brzęczek", "Książę Szastała", "Hulaka Złotko", "Kasztelan Hojny",
+        "Onufry Liczykrupa", "Pani Mądrala", "Kanclerz Trzos", "Skarbnik Kłódka", "Pan Rezerwa"};
+    private static final String[] FINANSE_ROZRZUTNY = {"Gierek", "Walenty Dukat",
+        "Pan Balowicz", "Księgowa Brzęczek", "Książę Szastała", "Hulaka Złotko", "Kasztelan Hojny",
         "Pani Rozrzutka"};
     private static final String[] PRACA_RAMBO = {"Sierżant Pięść", "Kapral Młot", "Major Twardziel",
         "Brygadzista Kilof", "Werbownik Hak", "Dozorca Bat", "Kadrowa Żyleta", "Kapitan Stal"};
-    private static final String[] PRACA_BYLEJAKI = {"Pan Ziewak", "Ciotka Leniuszka", "Pani Drzemka",
-        "Wuj Byleco", "Stryj Potem", "Pani Ojtam", "Kuzyn Jakośto", "Pan Niechcemisię"};
+    private static final String[] PRACA_BYLEJAKI = {"Pan Nie-Mój-Problem", "Pan Odkładacz", "Pani Na Oko",
+        "Wuj Byleco", "Stryj Spóźnialski", "Pani Później", "Kuzyn Leniwiec", "Pan Chałtura"};
 
     private FabrykaIstot() {
     }
