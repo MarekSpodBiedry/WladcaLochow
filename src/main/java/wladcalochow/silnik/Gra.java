@@ -53,6 +53,8 @@ public class Gra implements Serializable {
      * pozwala odtworzyć całą rozgrywkę. Starsze zapisy nie mają tej listy (null).
      */
     private List<String> decyzje = new ArrayList<>();
+    /** Liczby z całej rozgrywki na ekran końca gry. Starsze zapisy nie mają tego pola (null). */
+    private Statystyki statystyki = new Statystyki();
 
     private int numerDnia;
     private DzienGry dzien;
@@ -391,8 +393,17 @@ public class Gra implements Serializable {
                     + Loch.PORAZKI_DO_UPADKU + ". Licznik zeruje tylko wygrana obrona. Przy trzeciej loch upadnie.",
                     Ton.ALARM));
         }
+        getStatystyki().dolicz(dzien.getBilans());
         loguj(zdarzenia);
         return zdarzenia;
+    }
+
+    /** Statystyki panowania. Dla zapisu sprzed tej funkcji zaczynają się od zera. */
+    public Statystyki getStatystyki() {
+        if (statystyki == null) {
+            statystyki = new Statystyki();
+        }
+        return statystyki;
     }
 
     /** Dopisuje do dziennika notatkę spoza przebiegu dnia, np. uzasadnienie decyzji Władcy. */
