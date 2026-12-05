@@ -30,12 +30,12 @@ public final class FabrykaIstot {
     // Pule są większe niż największa liczba istot jednego rodzaju naraz (loch + kandydaci, atak),
     // więc imiona się nie powtarzają i nie trzeba do nich dopisywać numerów.
     private static final String[] GOBLINY = {"Lepper", "Chytry Kikut", "Szczerbaty", "Krzywousty", "Gnilec", "Krzywooki",
-        "Cuchnące Kopyto", "Kłapouch", "Gnojek", "Kula u Nogi", "Glut", "Ślepy", "Zgnilec", "Chrzęst", "Gnom", "Mamlas",
-        "Kradziej Wodorostów", "Kikut", "Smarkacz", "Brudas"};
+        "Kopyto", "Kłapouch", "Gnojek", "Kula u Nogi", "Glut", "Ślepy", "Zgnilec", "Chrzęst", "Gnom", "Mamlas",
+        "Brudny Pazur", "Kikut", "Smarkacz", "Brudas"};
     private static final String[] ORKI = {"Gruk", "Szary Borys", "Gargamel", "Brzdęk", "Gromokieł", "Zgniot", "Wielki",
         "Bolek", "Krwawiec", "Drągal", "Łomot", "Szczerb", "Warchoł", "Rozpruwacz", "Dzik", "Trzask",
         "Kark", "Gburak", "Tasak", "Zadzior"};
-    private static final String[] OGRY = {"Kluska", "Tłuczek", "Wielgus", "Kafar", "Mamrot", "Głaz", "Trzęsienie Ziemi",
+    private static final String[] OGRY = {"Kluska", "Tłuczek", "Wielgus", "Kafar", "Mamrot", "Głaz", "Maks",
         "Opasły Mirek", "Gniotek", "Beczka", "Młot", "Kolos", "Brzuchacz", "Grzmot", "Taran", "Garb", "Zwalisty",
         "Moloch", "Byk", "Grubasek"};
     private static final String[] RYCERZE = {"Sir Bolko", "Sir Zawisza", "Sir Mściwój", "Sir Gniewko",
