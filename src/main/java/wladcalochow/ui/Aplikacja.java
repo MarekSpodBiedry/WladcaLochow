@@ -112,6 +112,11 @@ public final class Aplikacja {
     private boolean radaWalkiPokazana;
     private volatile String nowaWersja;
 
+    /** Autorzy gry w menu pod krajobrazem: nick i profil na GitHubie (Marek 6.12.2026: cała czwórka, linki). */
+    static final List<String> AUTORZY = List.of("MarekSpodBiedry", "JMK33", "Kubirrooo", "MaciejSwider");
+    /** Otwiera stronę w przeglądarce; testy podmieniają go, żeby nic się nie otwierało naprawdę. */
+    java.util.function.Consumer<String> otwieraczStron = Uruchamiacz::otworzStrone;
+
     public Aplikacja(Path folderZapisow, Long ziarnoStartowe, boolean sprawdzajAktualizacje) throws IOException {
         this(new TerminalGry(), folderZapisow, ziarnoStartowe, folderZapisow.resolveSibling("claude"));
         if (sprawdzajAktualizacje) {
@@ -397,6 +402,7 @@ public final class Aplikacja {
 
         List<ZapisGry.Slot> sloty = ZapisGry.sloty(folderZapisow);
         rysujRekord(e, (e.szer - sw) / 2, ty + 8, ZapisGry.rekord(folderZapisow, sloty));
+        rysujAutorow(e, ty + 8 + Scena.WYS);
         boolean doKontynuacji = ZapisGry.ostatniDoKontynuacji(sloty).isPresent();
         boolean jestZapis = sloty.stream().anyMatch(ZapisGry.Slot::zajety);
         List<Guzik> guziki = new ArrayList<>();
@@ -683,6 +689,28 @@ public final class Aplikacja {
             // Rano i po końcu gry zapis idzie od razu; w innej fazie dnia złapie to najbliższy poranny zapis.
             zapisz();
             zapiszRekord();
+        }
+    }
+
+    /** Nick autora: jasny błękit. Pod myszą: zielony błysk rekordu z dnia 180 (najjaśniejszy punkt fali). */
+    private static final int KOLOR_AUTORA = 0x5CCBFF;
+    private static final int KOLOR_AUTORA_POD_MYSZA = Paleta.mieszaj(CyfryRekordu.kolor(180), 0xFFFFFF, 0.5);
+
+    /** Linia autorów pod krajobrazem: nicki rozdzielone kropkami, każdy klika się w profil na GitHubie. */
+    private void rysujAutorow(Ekran e, int y) {
+        String separator = "  •  ";
+        int szer = AUTORZY.stream().mapToInt(Ekran::szerokosc).sum() + separator.length() * (AUTORZY.size() - 1);
+        int x = (e.szer - szer) / 2;
+        for (int i = 0; i < AUTORZY.size(); i++) {
+            if (i > 0) {
+                x = e.pisz(x, y, separator, Paleta.TEKST_SLABY);
+            }
+            String nick = AUTORZY.get(i);
+            boolean pod = myszY == y && myszX >= x && myszX < x + Ekran.szerokosc(nick);
+            int start = x;
+            x = e.pisz(x, y, nick, pod ? KOLOR_AUTORA_POD_MYSZA : KOLOR_AUTORA, Ekran.BEZ_ZMIAN, pod);
+            strefy.add(new Strefa(start, y, Ekran.szerokosc(nick), 1,
+                    () -> otwieraczStron.accept("https://github.com/" + nick)));
         }
     }
 

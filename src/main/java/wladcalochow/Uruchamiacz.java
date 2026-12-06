@@ -35,6 +35,24 @@ public final class Uruchamiacz {
     private Uruchamiacz() {
     }
 
+    /** Polecenie, które otwiera stronę w domyślnej przeglądarce systemu. */
+    public static List<String> polecenieStrony(SystemOperacyjny system, String adres) {
+        return switch (system) {
+            case WINDOWS -> List.of("rundll32", "url.dll,FileProtocolHandler", adres);
+            case MACOS -> List.of("open", adres);
+            case LINUX -> List.of("xdg-open", adres);
+        };
+    }
+
+    /** Otwiera stronę w przeglądarce; gdy się nie uda, po prostu nic się nie dzieje. */
+    public static void otworzStrone(String adres) {
+        try {
+            new ProcessBuilder(polecenieStrony(wykryjSystem(), adres)).start();
+        } catch (IOException | RuntimeException e) {
+            // brak przeglądarki albo polecenia: gra działa dalej
+        }
+    }
+
     public static SystemOperacyjny wykryjSystem() {
         String nazwa = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
         if (nazwa.contains("win")) {
