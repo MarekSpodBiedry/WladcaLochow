@@ -15,7 +15,7 @@ final class Skroty {
                     "Enter i spacja: główny (zielony) przycisk, a w oknie wybrana opcja.",
                     "↑ ↓ PgUp PgDn: poza oknem przewijają dziennik (PgUp i PgDn o 5 wpisów), w oknie "
                             + "przesuwają wybór.",
-                    "1–9: w oknie wybierają opcję o tym numerze. ← →: strony w oknach ze stronami. "
+                    "1–9 i A–C: w oknie wybierają opcję o tym znaku. ← →: strony w oknach ze stronami. "
                             + "Esc zamyka okno.",
                     "Mysz: kliknięcie w przycisk albo opcję, najechanie zaznacza opcję, kółko przewija dziennik "
                             + "albo wybór w oknie.",
@@ -39,16 +39,16 @@ final class Skroty {
                     "Postawa: 1 Pełna obrona · 2 Odwód · 3 Przekupstwo · 4 Dokładny zwiad.")),
             new Strona("Skróty klawiszowe: okna rozkazów, ciąg dalszy", List.of(
                     "Ulepszenia: 1 Kopalnia · 2 Pułapki · 3 Zamek skarbca.",
-                    "Potwory: 1–N potwory od najsilniejszego (numery sięgają 9, dalsze wybierasz strzałkami), "
+                    "Potwory: 1–9, potem A B C: potwory od najsilniejszego (cały loch, 12 miejsc), "
                             + "każdy otwiera swoje okno.",
                     "Okno potwora: 1 Premia · 2 Zwolnij · 3 Szpital · 4 Wyprawa · 5 Wróć. Esc też wraca do "
                             + "listy.")),
             new Strona("Skróty klawiszowe: pozostałe okna", List.of(
                     "Podsumowanie dnia: 1 Następny dzień · 2 Obejrzyj loch.",
                     "Loch upadł: 1 Obejrzyj loch · 2 Nowa gra · 3 Menu główne.",
-                    "Wczytaj grę: 1–9 kolejne sloty zapisu (dziesiąty strzałkami). Pusty albo uszkodzony slot "
+                    "Wczytaj grę: 1–9 i A kolejne sloty zapisu. Pusty albo uszkodzony slot "
                             + "nic nie robi.",
-                    "Nowa gra, gdy wszystkie sloty są zajęte: 1–9 slot, którego zapis zastąpi nowa gra.")),
+                    "Nowa gra, gdy wszystkie sloty są zajęte: 1–9 i A slot, którego zapis zastąpi nowa gra.")),
             new Strona("Skróty klawiszowe: pozostałe okna, ciąg dalszy", List.of(
                     "Nowa gra: 1 Z samouczkiem · 2 Bez samouczka.",
                     "Wybór ministrów na start: 1–2 kandydaci w samouczku, 1–3 bez samouczka.",

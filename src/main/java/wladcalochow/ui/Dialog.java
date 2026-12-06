@@ -562,8 +562,8 @@ final class Dialog {
                 e.wypelnij(x + 1, wiersz, w - 2, wysokosc, zaznaczona ? Paleta.PANEL_JASNY : Paleta.PANEL);
                 e.pisz(x + 2, wiersz, zaznaczona ? "▶" : " ", Paleta.ZLOTO, Ekran.BEZ_ZMIAN, true);
                 numer++;
-                if (numer <= 9) {
-                    e.pisz(x + 4, wiersz, String.valueOf(numer), opcja.aktywna() ? Paleta.ZLOTO : Paleta.TEKST_SLABY,
+                if (symbolNumeru(numer) != null) {
+                    e.pisz(x + 4, wiersz, symbolNumeru(numer), opcja.aktywna() ? Paleta.ZLOTO : Paleta.TEKST_SLABY,
                             Ekran.BEZ_ZMIAN, true);
                 }
                 int indeks = i;
@@ -661,6 +661,26 @@ final class Dialog {
     }
 
     /** Numer klawisza 1-9 odpowiada kolejnym wybieralnym opcjom widocznym w oknie. */
+    /**
+     * Klawisz opcji o danym numerze: 1–9, a dalej A, B, C (10–12), żeby pełny loch (12 potworów)
+     * miał klawisz dla każdego. Większe numery nie mają klawisza (null).
+     */
+    static String symbolNumeru(int numer) {
+        if (numer >= 1 && numer <= 9) {
+            return String.valueOf(numer);
+        }
+        return numer >= 10 && numer <= 12 ? String.valueOf((char) ('A' + numer - 10)) : null;
+    }
+
+    /** Numer opcji dla wciśniętego znaku (1–9, A–C bez względu na wielkość liter) albo 0. */
+    static int numerZnaku(char znak) {
+        if (znak >= '1' && znak <= '9') {
+            return znak - '0';
+        }
+        char maly = Character.toLowerCase(znak);
+        return maly >= 'a' && maly <= 'c' ? 10 + (maly - 'a') : 0;
+    }
+
     private int opcjaONumerze(int numer) {
         int licznik = 0;
         for (int i = pierwsza; i < Math.min(opcje.size(), pierwsza + widoczne); i++) {
@@ -714,8 +734,9 @@ final class Dialog {
                 }
             }
             case Wejscie.Znak znak -> {
-                if (znak.znak() >= '1' && znak.znak() <= '9') {
-                    int indeks = opcjaONumerze(znak.znak() - '0');
+                int numerZnaku = numerZnaku(znak.znak());
+                if (numerZnaku > 0) {
+                    int indeks = opcjaONumerze(numerZnaku);
                     if (indeks >= 0) {
                         wybierz(indeks);
                     }

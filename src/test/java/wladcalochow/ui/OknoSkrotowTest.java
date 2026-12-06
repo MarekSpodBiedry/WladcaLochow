@@ -265,7 +265,7 @@ class OknoSkrotowTest {
         znak(a, 'o');
         String najsilniejszy = Aplikacja.wedlugMocy(a.gra().getLoch().getListaPotworow()).get(0).getImie();
         assertEquals(1, numerNaEkranie(a, najsilniejszy), "pierwszy na liście jest najsilniejszy potwór");
-        assertTrue(akapit("Potwory:").contains("1–N potwory od najsilniejszego"));
+        assertTrue(akapit("Potwory:").contains("1–9, potem A B C"));
         znak(a, '1');
         sprawdzCyfry(a, najsilniejszy, "Okno potwora:", "Premia", "Zwolnij", "Szpital", "Wyprawa", "Wróć");
     }
@@ -377,7 +377,7 @@ class OknoSkrotowTest {
 
     @Test
     void cyfryOkienZapisuZgadzajaSieZZachowaniem(@TempDir Path katalog) throws Exception {
-        assertEquals(10, ZapisGry.SLOTY, "okno mówi: 1–9 i dziesiąty strzałkami");
+        assertEquals(10, ZapisGry.SLOTY, "okno mówi: 1–9 i A");
         Path folder = katalog.resolve("sloty");
         for (int numer = 1; numer <= ZapisGry.SLOTY; numer++) {
             Gra gra = Gra.nowa(numer);
@@ -398,7 +398,7 @@ class OknoSkrotowTest {
         znak(a, '9');
         assertTrue(a.klatka().tekst().contains("Nowa gra · slot 9"), a.klatka().tekst());
         String akapit = akapit("Wczytaj grę:");
-        assertTrue(akapit.contains("1–9 kolejne sloty"), akapit);
-        assertTrue(akapit("Nowa gra, gdy wszystkie sloty są zajęte:").contains("1–9 slot"));
+        assertTrue(akapit.contains("1–9 i A kolejne sloty"), akapit);
+        assertTrue(akapit("Nowa gra, gdy wszystkie sloty są zajęte:").contains("1–9 i A slot"));
     }
 }
