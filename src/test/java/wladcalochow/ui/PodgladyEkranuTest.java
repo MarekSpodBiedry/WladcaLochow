@@ -142,9 +142,24 @@ class PodgladyEkranuTest {
         assumeTrue(Boolean.getBoolean("podglady"), "tylko na żądanie: -Dpodglady=true");
         Path cel = Path.of("target", "podglady");
 
+        // Menu z rekordem: 183 dni to mediana eksperta z symulacji.
+        Path m = katalog.resolve("m");
+        Files.createDirectories(m);
+        Files.writeString(wladcalochow.silnik.ZapisGry.plikRekordu(m), "183");
+        Aplikacja menu = new Aplikacja(new KonsolaBezEkranu(SZER, WYS), m, 7L, m.resolve("claude"));
+        menu.rysuj();
+        zapiszKomorki(menu.klatka(), cel.resolve("podglad-menu.tsv"));
+
         Aplikacja poranek = rozegrajDo(katalog.resolve("a"), 7, 9);
         poranek.rysuj();
         zapiszKomorki(poranek.klatka(), cel.resolve("podglad-poranek.tsv"));
+
+        // Koniec gry ze statystykami panowania: sam Enter przegrywa po kilkudziesięciu dniach.
+        Aplikacja koniec = rozegrajDo(katalog.resolve("k"), 7, Integer.MAX_VALUE);
+        for (int krok = 0; krok < 50 && !koniec.czyDialog(); krok++) {
+            klawisz(koniec, Wejscie.Rodzaj.ENTER);
+        }
+        zapiszKomorki(koniec.klatka(), cel.resolve("podglad-koniec.tsv"));
 
         // Walka: pierwszy dzień z co najmniej trzema bohaterami, zdjęcie po kilku ruchach.
         for (long ziarno = 3; ziarno < 60; ziarno++) {
